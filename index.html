@@ -1,659 +1,588 @@
-<!DOCTYPE html>
-<html>
-
+<!doctype html>
+<html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="description"
-    content="IMU4D: 4D Human-Object Understanding from Wearable IMUs.">
-  <meta name="keywords" content="IMU, human motion, human-object interaction, 4D reconstruction">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>IMU4D: 4D Human-Object Understanding from Wearable IMUs</title>
-
-  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css?family=Roboto:400,500,700&subset=latin-ext" rel="stylesheet">
-
-  <link rel="stylesheet" href="./static/css/bulma.min.css">
-  <link rel="stylesheet" href="./static/css/bulma-carousel.min.css">
-  <link rel="stylesheet" href="./static/css/bulma-slider.min.css">
-  <link rel="stylesheet" href="./static/css/fontawesome.all.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
-  <link rel="stylesheet" href="./static/css/index.css">
-  <link rel="stylesheet" href="./static/css/model-comparison.css?v=20260925m">
-  <link rel="stylesheet" href="./static/css/site.css?v=20261029b">
-
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-  <script defer src="./static/js/fontawesome.all.min.js"></script>
-  <script src="./static/js/bulma-carousel.min.js"></script>
-  <script src="./static/js/bulma-slider.min.js"></script>
-  <script src="./static/js/index.js"></script>
-
-  <style>
-    hr {
-      border: 0;
-      height: 1px;
-      margin: 24px 0;
-      background-image: linear-gradient(to right,
-          rgba(0, 0, 0, 0),
-          rgba(0, 0, 0, 0.75),
-          rgba(0, 0, 0, 0));
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IMU4D: 4D Human-Object Understanding from Wearable IMUs</title>
+<meta name="description" content="IMU4D recovers human motion, a description of the activity, and the 3D objects a person interacts with, from only the earbuds, watch and phone they already wear. No camera.">
+<meta name="keywords" content="IMU, human motion, human-object interaction, 4D reconstruction, wearable sensors, LLM">
+<link rel="canonical" href="https://tianhang-cheng.github.io/IMU4D/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="IMU4D">
+<meta property="og:title" content="IMU4D: No camera. Still 4D.">
+<meta property="og:description" content="Human motion, activity and the objects you touch, recovered from the earbuds, watch and phone you already wear.">
+<meta property="og:url" content="https://tianhang-cheng.github.io/IMU4D/">
+<meta property="og:image" content="https://tianhang-cheng.github.io/IMU4D/static/images/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="IMU4D: No camera. Still 4D.">
+<meta name="twitter:description" content="Human motion, activity and the objects you touch, recovered from the earbuds, watch and phone you already wear.">
+<meta name="twitter:image" content="https://tianhang-cheng.github.io/IMU4D/static/images/og.jpg">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./static/css/imu4d.css?v=20261118t">
+<script>document.documentElement.classList.add("js")</script>
+<script src="./static/js/imu4d.js?v=20261118q" defer onerror="document.documentElement.classList.remove('js')"></script>
+<script src="./static/quiz/quiz-data.js?v=20261117a" defer></script>
+<script src="./static/js/quiz.js?v=20261117i" defer></script>
 </head>
-
 <body>
+<a class="skip" href="#main">Skip to content</a>
 
+<nav class="nav" aria-label="IMU4D">
+  <a class="nav-title" href="#top">IMU4D</a>
+  <div class="explore">
+    <button class="pill out" id="exploreBtn" type="button" aria-expanded="false" aria-controls="exploreMenu">Explore</button>
+    <div class="explore-menu" id="exploreMenu" hidden>
+      <a href="#quiz">Pop quiz</a>
+      <a href="#overview">Film</a>
+      <a href="#loop">How it works</a>
+      <a href="#realworld">Recovery from real-world IMU</a>
+      <a href="#joint">Joint vs. cascade</a>
+      <a href="#objects">Objects</a>
+      <a href="#closer">Human–object results</a>
+      <a href="#why">Why it works</a>
+      <a href="#more">More results</a>
+      <a href="#faq">Questions</a>
+      <a href="#cite">Citation</a>
+    </div>
+  </div>
+  <a class="pill out hide-sm" href="https://github.com/Tianhang-Cheng/IMU4D" target="_blank" rel="noopener">Code</a>
+  <a class="pill solid" href="https://arxiv.org/abs/2604.21926" target="_blank" rel="noopener">Paper</a>
+</nav>
 
-  <section class="hero site-hero">
-    <div class="hero-body">
-      <div class="container is-max-widescreen">
-        <div class="has-text-centered">
-          <p class="site-venue">arXiv 2026</p>
-          <h1 class="title is-1 publication-title">
-            <span class="site-brand">IMU4D</span>
-            <span class="site-title-rest">4D Human-Object Understanding from Wearable IMUs</span>
-          </h1>
-          <div class="publication-authors site-authors">
-            <span class="author-block"><a target="_blank" href="https://haoyuhsu.github.io/">Hao-Yu Hsu</a><sup>*</sup></span>
-            <span class="author-block"><a target="_blank" href="https://tianhang-cheng.github.io/">Tianhang Cheng</a><sup>*</sup></span>
-            <span class="author-block"><a target="_blank" href="https://wenj.github.io/">Jing Wen</a></span>
-            <span class="author-block"><a target="_blank" href="https://www.alexander-schwing.de/">Alexander G. Schwing</a></span>
-            <span class="author-block"><a target="_blank" href="https://shenlong.web.illinois.edu/">Shenlong Wang</a></span>
-          </div>
-          <p class="site-affiliation">
-            University of Illinois Urbana-Champaign
-            <span class="site-note"><sup>*</sup>Equal contribution</span>
-          </p>
-          <div class="publication-links site-links">
-            <a href="https://arxiv.org/abs/2604.21926" class="site-btn" target="_blank" rel="noopener noreferrer">
-              <i class="ai ai-arxiv"></i><span>arXiv</span>
-            </a>
-            <a href="https://github.com/Tianhang-Cheng/IMU4D" class="site-btn" target="_blank" rel="noopener noreferrer">
-              <i class="fab fa-github"></i><span>Code</span>
-            </a>
-          </div>
+<main id="main">
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="wrap">
+    <p class="eyebrow rv">IMU4D: 4D Human-Object Understanding from Wearable IMUs</p>
+    <h1 class="hx rv">Wearables that understand.</h1>
+    <p class="hero-sub rv">No camera. Just the earbuds, watch and phone you already wear, recovering how you move, what you do and what you touch in 4D.</p>
+    <p class="authors rv">
+      <a href="https://haoyuhsu.github.io/" target="_blank" rel="noopener">Hao-Yu Hsu<sup>*</sup></a>
+      <a href="https://tianhang-cheng.github.io/" target="_blank" rel="noopener">Tianhang Cheng<sup>*</sup></a>
+      <a href="https://wenj.github.io/" target="_blank" rel="noopener">Jing Wen</a>
+      <a href="https://www.alexander-schwing.de/" target="_blank" rel="noopener">Alexander G. Schwing</a>
+      <a href="https://shenlong.web.illinois.edu/" target="_blank" rel="noopener">Shenlong Wang</a>
+    </p>
+    <p class="affil rv">University of Illinois Urbana-Champaign<span><sup>*</sup>Equal contribution</span></p>
+    <div class="btns rv">
+      <a class="btn solid" href="https://arxiv.org/abs/2604.21926" target="_blank" rel="noopener">Paper</a>
+      <a class="btn" href="https://github.com/Tianhang-Cheng/IMU4D" target="_blank" rel="noopener">Code</a>
+      <a class="btn" href="#overview" data-film>Video</a>
+    </div>
+  </div>
+  <div class="hero-stage">
+    <!-- single hero video, replaced by the scrolling reel below; kept for reference
+      <video id="heroV" data-src="./static/videos/hero/hero_montage.mp4?v=2" data-src-sm="./static/videos/hero/hero_montage_phone.mp4?v=2" poster="./static/videos/hero/hero_montage_poster.jpg?v=2" data-poster-sm="./static/videos/hero/hero_montage_phone_poster.jpg?v=2" muted loop playsinline preload="auto" disablepictureinpicture aria-label="Five IMU4D predictions from IMU signals alone: a person gets up from a bed, carries a box, pushes a stool, moves a small table and swings a chair. The body is light green; predicted objects are orange when moving and white when static."></video>
+    -->
+    <div class="reel rv" id="heroMedia" role="group" aria-roledescription="scrolling reel" aria-label="Five IMU4D predictions from IMU signals alone, scrolling from right to left: a person gets up from a bed, carries a box, pushes a stool, moves a small table and swings a chair. The body is light green; predicted objects are orange when moving and white when static.">
+      <div class="reel-track" id="reelTrack" aria-hidden="true">
+        <div class="reel-tile"><video data-src="./static/videos/hero/reel/bedroom.mp4" poster="./static/videos/hero/reel/bedroom.jpg" muted loop playsinline preload="none" disablepictureinpicture></video></div>
+        <div class="reel-tile"><video data-src="./static/videos/hero/reel/carry.mp4" poster="./static/videos/hero/reel/carry.jpg" muted loop playsinline preload="none" disablepictureinpicture></video></div>
+        <div class="reel-tile"><video data-src="./static/videos/hero/reel/push.mp4" poster="./static/videos/hero/reel/push.jpg" muted loop playsinline preload="none" disablepictureinpicture></video></div>
+        <div class="reel-tile"><video data-src="./static/videos/hero/reel/largetable.mp4" poster="./static/videos/hero/reel/largetable.jpg" muted loop playsinline preload="none" disablepictureinpicture></video></div>
+        <div class="reel-tile"><video data-src="./static/videos/hero/reel/swing.mp4" poster="./static/videos/hero/reel/swing.jpg" muted loop playsinline preload="none" disablepictureinpicture></video></div>
+      </div>
+    </div>
+    <div class="wrap-mid">
+    <div class="buy">
+      <p>3 everyday IMUs · motion, text and objects in one model.<span>No images at any point.</span></p>
+      <a class="cta" href="#cite">BibTeX</a>
+    </div>
+    </div>
+  </div>
+</section>
+
+<!-- POP QUIZ -->
+<section class="sec quiz" id="quiz" aria-labelledby="quizTitle">
+  <div class="wrap-copy story-head">
+    <p class="eyebrow rv">Pop quiz</p>
+    <h2 class="hx rv" id="quizTitle">Can you read an IMU?</h2>
+    <p class="lede rv">Four 8-second signals, as an earbud, a watch and a phone in a pocket would sense them. For each, pick the motion, the description and the object. <b>IMU4D does all three from the signal alone.</b></p>
+  </div>
+  <div class="wrap qz rv" id="qz">
+    <noscript><p class="qz-nojs">The quiz needs JavaScript. The answers are in the highlights below.</p></noscript>
+  </div>
+  <p class="wrap-copy qz-note rv">IMU recordings here are synthesized, with gravity removed and lightly smoothed. Each recording uses its own scale, marked on the plot.</p>
+</section>
+
+<!-- FILM -->
+<section class="sec band" id="overview" aria-labelledby="overviewTitle">
+  <div class="wrap-copy story-head">
+    <p class="eyebrow rv">Introduction</p>
+    <h2 class="hl-head rv" id="overviewTitle">IMU4D in 90 seconds.</h2>
+  </div>
+  <div class="wrap-mid">
+    <div class="ph film-inline rv">
+      <video id="filmV" controls playsinline preload="none" poster="./static/videos/teaser/poster.jpg" src="./static/videos/teaser/teaser_1080p.mp4" aria-label="IMU4D overview video, 1 minute 34 seconds, with narration."></video>
+    </div>
+  </div>
+</section>
+
+<!-- GET THE HIGHLIGHTS, replaced by the film above and kept for reference:
+<section class="sec band clip" id="highlights" aria-roledescription="carousel" aria-label="Highlights">
+  <div class="wrap headrow">
+    <h2 class="hl-head rv">Get the highlights.</h2>
+    <button class="lnk rv" type="button" data-film>Watch the film <svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M7.2 5.8v6.4l5-3.2z" fill="currentColor"/></svg></button>
+  </div>
+  <div class="track hl-track" id="hlTrack">
+    <article class="hcard" aria-roledescription="slide" aria-label="1 of 3">
+      <h3>Earbuds, a watch and a phone.<br>2.4× lower joint error than MobilePoser.</h3>
+      <div class="ph" style="--ar:1260/480"><video class="hlv" data-src="./static/videos/highlights/hl_realworld.mp4" poster="./static/videos/highlights/hl_realworld_poster.jpg" muted playsinline preload="none" disablepictureinpicture aria-label="Real-world capture in a meeting room: the RGB video (not used as input), MobilePoser's prediction, and IMU4D's prediction from three consumer IMUs."></video></div>
+    </article>
+    <article class="hcard" aria-roledescription="slide" aria-label="2 of 3">
+      <h3>The objects you carry.<br>Inferred from your wrists and pockets.</h3>
+      <div class="ph" style="--ar:840/480"><video class="hlv" data-src="./static/videos/highlights/hl_objects.mp4" poster="./static/videos/highlights/hl_objects_poster.jpg" muted playsinline preload="none" disablepictureinpicture aria-label="Ground truth beside IMU4D's prediction on OMOMO, HiPhi and HUMOTO: the predicted body, and the objects it carries or uses."></video></div>
+    </article>
+    <article class="hcard" aria-roledescription="slide" aria-label="3 of 3">
+      <h3>Objects, even where the data has none.<br>Zero-shot on HumanML3D and LINGO.</h3>
+      <div class="ph" style="--ar:840/480"><video class="hlv" data-src="./static/videos/highlights/hl_ood.mp4" poster="./static/videos/highlights/hl_ood_poster.jpg" muted playsinline preload="none" disablepictureinpicture aria-label="Motion-only sequences from HumanML3D and LINGO: IMU4D adds a table, a ball and a chair that fit the motion."></video></div>
+    </article>
+  </div>
+  <div class="pager-row">
+    <div class="pager" id="hlPager" role="group" aria-label="Choose a highlight"></div>
+    <button class="playbtn" id="hlPlay" type="button" aria-label="Pause highlights"><svg viewBox="0 0 18 18" aria-hidden="true"><path id="hlPlayIcon" d="M4 2.5h3.4v13H4zM10.6 2.5H14v13h-3.4z" fill="currentColor"/></svg></button>
+  </div>
+</section>
+-->
+
+<!-- HOW IT WORKS -->
+<section class="sec band" id="loop" aria-labelledby="loopTitle">
+  <div class="wrap-copy story-head">
+    <p class="eyebrow rv">How it works</p>
+    <h2 class="hx rv" id="loopTitle">One sequence. <br>Four modalities.</h2>
+    <p class="lede rv">A large language model reads the IMU stream, then outputs the motion, the text and the objects. <b>Motion comes first because the sensors measure it directly; objects come last because they have to be inferred.</b></p>
+  </div>
+  <div class="wrap-mid">
+    <figure class="mfig rv">
+      <img class="mf-lg" src="./static/images/method/method.webp" width="2400" height="824" loading="lazy" alt="Method figure. Left, motion representation: the root trajectory is split into windows; each window is normalized and VQ-quantized, and its mean and standard deviation are quantized by non-uniform binning, giving root tokens; body pose is regressed as continuous values by an MLP. Right, the model: earbud, smartphone and watch IMU signals pass through a windowed-MLP IMU encoder into a unified transformer (Phi-1.5). Its motion, text and object embeddings go to a motion decoder, a text decoder and an object decoder, which output the human motion, the motion description, and each object's class and first-frame pose. A dynamic decoder combines each object's feature with the motion features to predict its per-frame pose and moving state.">
+      <img class="mf-sm" src="./static/images/method/method_motion.webp" width="1100" height="934" loading="lazy" alt="Motion representation: the root trajectory is split into windows; each window is normalized and VQ-quantized, and its mean and standard deviation are quantized by non-uniform binning. Body pose is regressed as continuous values by an MLP.">
+      <div class="mf-sm mf-scroll"><img src="./static/images/method/method_arch.webp" width="1500" height="901" loading="lazy" alt="The model: earbud, smartphone and watch IMU signals pass through an IMU encoder into a unified transformer (Phi-1.5), followed by a motion decoder, a text decoder, an object decoder and a dynamic decoder."></div>
+      <figcaption><span class="mf-w">Left</span><span class="mf-n">Top</span>: how motion is tokenized. <span class="mf-w">Right</span><span class="mf-n">Bottom</span>: one transformer (Phi-1.5, 1.3B) decodes everything in a single sequence.</figcaption>
+    </figure>
+
+    <ol class="msteps rv">
+      <li class="mstep">
+        <span class="n">1</span>
+        <h3>IMU in</h3>
+        <p>Three wearable devices: earbuds, a watch and a phone. Each records acceleration and angular velocity as input.</p>
+      </li>
+      <li class="mstep">
+        <span class="n">2</span>
+        <h3>Motion</h3>
+        <p>Disentangled into root motion and local body pose. A time-series VQ-VAE tokenizes the root motion; the body pose is regressed directly.</p>
+      </li>
+      <li class="mstep">
+        <span class="n">3</span>
+        <h3>Caption</h3>
+        <p>Written word by word after the motion. It describes what the body just did.</p>
+      </li>
+      <li class="mstep">
+        <span class="n">4</span>
+        <h3>Objects</h3>
+        <p>Listed one at a time: an object class and its starting pose, then optionally a trajectory if it is moving.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- REAL-WORLD MOTION -->
+<section class="sec" id="realworld">
+  <div class="wrap-copy story-head">
+    <p class="eyebrow rv">Recovery from real-world IMU</p>
+    <h2 class="hx rv">Less drift than baselines.</h2>
+    <p class="lede rv">On real IMU recordings, <b>IMU4D consistently outperforms other IMU-to-Motion baselines.</b></p>
+  </div>
+
+  <!-- IMU4D-Real ratio rows (2.4x, 3.2x), removed from the page and kept for reference:
+  <div class="wrap-mid bsum rv" role="table" aria-label="IMU4D-Real results">
+    <div class="bs-row bs-top" role="row"><span role="columnheader"><span class="sr">Ratio</span></span><span class="bs-who" role="columnheader"><i class="sw"></i>IMU4D</span><span class="bs-who" role="columnheader"><i class="sw g"></i>MobilePoser</span></div>
+    <div class="bs-row" role="row">
+      <p class="bs-r" role="rowheader"><b>2.4×</b><span>lower joint error (MPJPE)</span></p>
+      <p class="bs-v bs-us" role="cell"><span class="bs-k">IMU4D</span>37.1<small>mm</small></p>
+      <p class="bs-v" role="cell"><span class="bs-k">MobilePoser</span>87.5<small>mm</small></p>
+    </div>
+    <div class="bs-row" role="row">
+      <p class="bs-r" role="rowheader"><b>3.2×</b><span>lower trajectory drift (MTE)</span></p>
+      <p class="bs-v bs-us" role="cell"><span class="bs-k">IMU4D</span>302<small>mm</small></p>
+      <p class="bs-v" role="cell"><span class="bs-k">MobilePoser</span>980<small>mm</small></p>
+    </div>
+  </div>
+  -->
+
+  <div class="wrap-mid rw-grid">
+    <figure class="cfig rv">
+      <div class="cf-head">
+        <div>
+          <p class="cf-h">Joint error on three real-world datasets</p>
+          <p class="cf-sub">MPJPE in mm, lower is better. 3 IMUs: ear, wrist, thigh.</p>
+        </div>
+        <ul class="legend" aria-hidden="true"><li><i style="background:#c7c7cc"></i>IMUPoser</li><li><i style="background:#8e8e93"></i>MobilePoser</li><li><i style="background:var(--blue)"></i>IMU4D</li></ul>
+      </div>
+      <div class="cx" id="chartReal" role="img" aria-label="Grouped bar chart of MPJPE in mm. DIP-IMU: IMUPoser 64.25, MobilePoser 62.91, IMU4D 47.31. IMUPoser dataset: IMUPoser 66.86, MobilePoser 61.96, IMU4D 42.45. IMU4D-Real: IMUPoser 94.83, MobilePoser 87.46, IMU4D 37.12."></div>
+      <!-- <figcaption class="cf-cap">Whole sequences. DIP-IMU and IMUPoser are tested on held-out subjects; IMU4D-Real is our own commodity-device capture. On DIP-IMU and IMUPoser, IMU4D's error is 25% and 31% lower than MobilePoser's.</figcaption> -->
+    </figure>
+    <figure class="rw-dev rv">
+      <div class="ph"><img src="./static/images/device.jpg" width="1600" height="1200" loading="lazy" alt="The capture devices: a pair of earbuds with their case, a smartwatch and a smartphone on a desk."></div>
+      <figcaption><b>Simple capture.</b> We record IMU4D-Real with one earbud, a smartwatch and a smartphone in a pocket.</figcaption>
+    </figure>
+  </div>
+
+  <!-- device copy block, replaced by the figure beside the chart and kept for reference:
+  <div class="wrap-mid split">
+    <div>
+      <p class="copy rv"><b>Nothing to strap on.</b> IMU4D-Real is recorded with one earbud, a smartwatch and a smartphone in a pocket, in a meeting room and an apartment.</p>
+      <p class="copy rv">The RGB video below is shown only to judge the result. <b>It is never an input.</b></p>
+    </div>
+    <div class="ph rv"><img src="./static/images/device.jpg" width="1600" height="1200" loading="lazy" alt="The capture devices: a pair of earbuds with their case, a smartwatch and a smartphone on a desk."></div>
+  </div>
+  -->
+</section>
+
+<!-- REAL-WORLD VIEWER -->
+<section class="look" id="rwlook">
+  <div class="look-band">
+    <div class="wrap">
+      <h2 class="hl-head rv">Real recordings, side by side.</h2>
+      <p class="lede rv">IMU4D-Real and two public datasets (DIP-IMU and IMUPoser). <br>For IMU4D-Real, human meshes are overlaid on the RGB video for easier comparison; <b>the camera is never an input.</b></p>
+    </div>
+  </div>
+  <div class="look-panel">
+    <!-- Hidden clips; restore them in data-sample-picks below.
+         DIP-IMU: old list [1, 3, 9, 5, 18], clips 3 and 5 (samples 9 and 18) hidden.
+         IMUPoser: old list [1, 2, 5, 9, 19], clips 1 and 5 (samples 1 and 19) hidden. -->
+    <div class="mc-root" id="realworld-comparison" data-hide-empty-text data-method-labels='{"ours": "IMU4D"}' data-tabs='["IMU4D-Real (Meeting room)","IMU4D-Real (Meeting room, 2 IMUs)","IMU4D-Real (Apartment)","DIP-IMU","IMUPoser"]' data-manifest="REALWORLD_MANIFEST,COMPARISON_MANIFEST"
+         data-datasets="ncsa_meeting_room,ncsa_meeting_room_scene3,ncsa_v3,dipimu,imuposer"
+         data-dataset-names='{"ncsa_meeting_room": "Meeting Room (3pt, 1 AirPod + smartphone + smartwatch)", "ncsa_meeting_room_scene3": "Meeting Room (2pt, smartwatch + smartphone)", "ncsa_v3": "Apartment (3pt, 1 AirPod + smartphone + smartwatch)", "dipimu": "DIP-IMU (3pt, head + left wrist + right thigh)", "imuposer": "IMUPoser (3pt, head + left wrist + right pocket)"}'
+         data-sample-picks='{"ncsa_meeting_room": [3, 5, 11], "ncsa_meeting_room_scene3": [1, 5, 6], "ncsa_v3": [7, 15, 17], "dipimu": [1, 3, 5], "imuposer": [2, 5, 9]}'>
+      <div class="mc-toolbar"></div>
+      <div class="mc-loading">Loading samples…</div>
+      <div class="mc-samples"></div>
+    </div>
+    <p class="tnote">The reference GT captions of IMU4D-Real (Meeting Room and Apartment) are annotated from the RGB videos with Qwen3-VL and condensed to one sentence.</p>
+  </div>
+</section>
+
+<!-- JOINT VS CASCADE -->
+<section class="sec band" id="joint">
+  <div class="wrap-copy story-head">
+    <p class="eyebrow rv">IMU4D vs. cascade SoTA pipelines</p>
+    <h2 class="hx rv">Errors cascade. <br>IMU4D doesn’t.</h2>
+    <p class="lede rv">We chain the best single-purpose models into a cascade pipeline (denoted as Mod-I2MTO), and train every stage with the same setting as ours. <b>IMU4D predicts all three together, and beats Mod-I2MTO on every motion and text metric.</b></p>
+  </div>
+  <div class="wrap-mid">
+    <div class="cmp rv" id="cmp">
+      <div class="seg" role="group" aria-label="Benchmark">
+        <button type="button" data-b="humanml" aria-pressed="true">HumanML</button>
+        <button type="button" data-b="humoto" aria-pressed="false">HUMOTO</button>
+        <button type="button" data-b="omomo" aria-pressed="false">OMOMO</button>
+        <button type="button" data-b="hiphi" aria-pressed="false">HiPhi</button>
+      </div>
+      <div class="cmp-grid" aria-live="polite">
+        <div class="ctile"><h4>Trajectory drift over 16 s (MTE, mm)&nbsp;<span class="dir" title="Lower is better">↓</span></h4><p class="big"><b data-k="mte">48.5</b><span data-k="mte0">275.4</span></p></div>
+        <div class="ctile"><h4>Joint error (MPJPE, mm)&nbsp;<span class="dir" title="Lower is better">↓</span></h4><p class="big"><b data-k="mpjpe">14.7</b><span data-k="mpjpe0">43.7</span></p></div>
+        <div class="ctile"><h4>Caption quality (CIDEr)&nbsp;<span class="dir" title="Higher is better">↑</span></h4><p class="big"><b data-k="cider">198.0</b><span data-k="cider0">133.2</span></p></div>
+      </div>
+      <p class="cmp-note">Blue: IMU4D. Struck through: Mod-I2MTO. 480 frames, 5 IMUs.</p>
+    </div>
+
+    <div class="ttile rv">
+      <table class="dtable">
+        <caption>IMU to motion and text, all four benchmarks<span>Motion errors in mm (MPJRE in degrees), lower is better. Text scores, higher is better.</span></caption>
+        <thead>
+          <tr class="grp"><th></th><th></th><th colspan="5">Motion ↓</th><th colspan="5">Text ↑</th></tr>
+          <tr><th scope="col">Benchmark</th><th scope="col">Method</th><th scope="col">MPJPE</th><th scope="col">PA-MPJPE</th><th scope="col">MPJRE</th><th scope="col">MPJVE</th><th scope="col">MTE</th><th scope="col">ROUGE-L</th><th scope="col">CIDEr</th><th scope="col">BLEU@1</th><th scope="col">BLEU@4</th><th scope="col">BERT</th></tr>
+        </thead>
+        <tbody>
+          <tr class="gstart"><th scope="row" class="bench" rowspan="2">HumanML</th><td>Mod-I2MTO</td><td>43.70</td><td>34.59</td><td>11.32</td><td>56.05</td><td>275.39</td><td>36.80</td><td>133.15</td><td>32.55</td><td>4.85</td><td>26.50</td></tr>
+          <tr class="us"><td>IMU4D</td><td>14.69</td><td>11.32</td><td>3.06</td><td>19.31</td><td>48.50</td><td>43.35</td><td>197.96</td><td>38.08</td><td>11.00</td><td>35.17</td></tr>
+          <tr class="gstart"><th scope="row" class="bench" rowspan="2">HUMOTO</th><td>Mod-I2MTO</td><td>50.08</td><td>38.77</td><td>11.59</td><td>60.38</td><td>277.02</td><td>33.21</td><td>88.27</td><td>30.17</td><td>4.43</td><td>19.43</td></tr>
+          <tr class="us"><td>IMU4D</td><td>31.41</td><td>25.60</td><td>7.51</td><td>38.16</td><td>61.67</td><td>34.09</td><td>104.85</td><td>35.52</td><td>5.79</td><td>22.87</td></tr>
+          <tr class="gstart"><th scope="row" class="bench" rowspan="2">OMOMO</th><td>Mod-I2MTO</td><td>43.06</td><td>33.74</td><td>9.97</td><td>59.97</td><td>235.57</td><td>74.21</td><td>537.99</td><td>72.71</td><td>50.22</td><td>53.66</td></tr>
+          <tr class="us"><td>IMU4D</td><td>31.25</td><td>22.16</td><td>6.93</td><td>44.53</td><td>59.23</td><td>79.74</td><td>619.57</td><td>78.14</td><td>59.63</td><td>63.45</td></tr>
+          <tr class="gstart"><th scope="row" class="bench" rowspan="2">HiPhi</th><td>Mod-I2MTO</td><td>43.52</td><td>32.81</td><td>11.73</td><td>58.32</td><td>228.42</td><td>36.16</td><td>115.94</td><td>34.16</td><td>6.68</td><td>20.67</td></tr>
+          <tr class="us"><td>IMU4D</td><td>21.59</td><td>15.70</td><td>6.96</td><td>29.29</td><td>52.11</td><td>41.66</td><td>186.81</td><td>41.21</td><td>14.16</td><td>24.66</td></tr>
+        </tbody>
+      </table>
+      <p class="tnote">Mod-I2MTO: MobilePoser for IMU → motion, MotionGPT3 for motion → text, then motion → object models.</p>
+    </div>
+  </div>
+</section>
+
+<!-- OBJECTS -->
+<section class="sec" id="objects">
+  <div class="wrap-copy story-head">
+    <p class="eyebrow rv">Objects</p>
+    <h2 class="hx rv">Objects, inferred <br>from motion alone.</h2>
+    <p class="lede rv">How you reach, lift and walk reveals what you are interacting with. <b>IMU4D names the objects, places them, and tracks the ones that move, more accurately than Mod-I2MTO.</b></p>
+  </div>
+  <div class="wrap stats">
+    <figure class="stat ostat rv">
+      <h3 class="k">HUMOTO · static objects</h3>
+      <ul class="legend" aria-hidden="true"><li><i style="background:#c7c7cc"></i>Mod-I2MTO (SUMMON)</li><li><i style="background:#8e8e93"></i>Mod-I2MTO (Pose2Room)</li><li><i style="background:var(--blue)"></i>IMU4D</li></ul>
+      <div class="opair">
+        <div class="cx" data-vchart="humoto-idr" role="img" aria-label="HUMOTO ID Recall in percent, higher is better: SUMMON 14.14, Pose2Room 16.16, IMU4D 36.36."></div>
+        <div class="cx" data-vchart="humoto-iou" role="img" aria-label="HUMOTO 3D-IoU in percent, higher is better: SUMMON 1.65, Pose2Room 4.61, IMU4D 10.75."></div>
+      </div>
+    </figure>
+    <figure class="stat ostat rv">
+      <h3 class="k">OMOMO · moving objects</h3>
+      <ul class="legend" aria-hidden="true"><li><i style="background:#c7c7cc"></i>Mod-I2MTO (Object Pop-up)</li><li><i style="background:#8e8e93"></i>Mod-I2MTO (TriDi)</li><li><i style="background:var(--blue)"></i>IMU4D</li></ul>
+      <div class="opair">
+        <div class="cx" data-vchart="omomo-idr" role="img" aria-label="OMOMO ID Recall in percent, higher is better: Object Pop-up 40.42, TriDi 40.42, IMU4D 54.27."></div>
+        <div class="cx" data-vchart="omomo-f1" role="img" aria-label="OMOMO moving-object tracking F1 in percent, higher is better: Object Pop-up 9.73, TriDi 13.55, IMU4D 24.35."></div>
+      </div>
+    </figure>
+    <figure class="stat ostat rv">
+      <h3 class="k">HiPhi · moving objects</h3>
+      <ul class="legend" aria-hidden="true"><li><i style="background:#c7c7cc"></i>Mod-I2MTO (Object Pop-up)</li><li><i style="background:#8e8e93"></i>Mod-I2MTO (TriDi)</li><li><i style="background:var(--blue)"></i>IMU4D</li></ul>
+      <div class="opair">
+        <div class="cx" data-vchart="hiphi-idr" role="img" aria-label="HiPhi ID Recall in percent, higher is better: Object Pop-up 42.70, TriDi 42.70, IMU4D 50.64."></div>
+        <div class="cx" data-vchart="hiphi-f1" role="img" aria-label="HiPhi moving-object tracking F1 in percent, higher is better: Object Pop-up 15.33, TriDi 16.08, IMU4D 26.85."></div>
+      </div>
+    </figure>
+  </div>
+  <div class="wrap-copy">
+    <p class="tnote rv" style="margin-top:28px">5 IMUs, 480 frames, all values in %. <b>ID Recall:</b> ground-truth objects named with the right category. <b>3D-IoU:</b> box overlap with the ground truth. <b>Tracking F1:</b> moving objects tracked at a 3D IoU ≥ 0.25. Object Pop-up and TriDi share one classifier, so their ID Recall is equal.</p>
+    <!-- <p class="tnote rv" style="margin-top:8px">3D placement remains hard: 3D-IoU is low for every method.</p> -->
+  </div>
+</section>
+
+<!-- HUMAN-OBJECT VIEWER -->
+<section class="look" id="closer">
+  <div class="look-band">
+    <div class="wrap">
+      <h2 class="hl-head rv">Human–object interactions, side by side.</h2>
+      <p class="lede rv">Visualizations of motion, caption and object predictions from 5 IMUs, compared with Mod-I2MTO. Static objects on HUMOTO; moving objects on HiPhi and OMOMO.</p>
+    </div>
+  </div>
+  <div class="look-panel">
+    <p class="vkey" aria-hidden="true"><span><i class="vk-gt"></i>Ground truth</span><span><i class="vk-base"></i>Mod-I2MTO</span><span><i class="vk-ours"></i>IMU4D</span><span><i class="vk-obj"></i>Moving object</span><span><i class="vk-st"></i>Static object</span></p>
+    <!-- Hidden clips; restore them in data-sample-picks below.
+         HUMOTO: old list [2, 4, 9, 14, 15], clips 2 and 4 (samples 4 and 14) hidden.
+         HiPhi: old list [13, 6, 14, 8, 15], clips 2 and 5 (samples 6 and 15) hidden.
+         OMOMO: old list [1, 3, 7, 10, 11], clip 4 (sample 10) hidden. -->
+    <!-- Text rows for MobilePoser → MotionGPT (mobileposer_motiongpt) and MobilePoser → GeoMotionGPT
+         (mobileposer_geomotiongpt) are hidden by data-text-keys below; add the keys back to show them. -->
+    <div class="mc-root" id="scene-comparison" data-text-keys="gt,mobileposer_motiongpt3,ours" data-tabs='["HUMOTO · static","HiPhi · moving","OMOMO · moving"]' data-manifest="SCENE_MANIFEST" data-datasets="humoto,hiphi,omomo"
+         data-dataset-names='{"humoto": "HUMOTO (static objects, 5pt, head + both wrists + both pockets)", "hiphi": "HiPHI (dynamic objects, 5pt, head + both wrists + both pockets)", "omomo": "OMOMO (dynamic objects, 5pt, head + both wrists + both pockets)"}'
+         data-sample-picks='{"humoto": [2, 9, 15], "hiphi": [13, 14, 8], "omomo": [1, 3, 7, 11]}'>
+      <div class="mc-toolbar"></div>
+      <div class="mc-loading">Loading samples…</div>
+      <div class="mc-samples"></div>
+    </div>
+
+    <!-- keyframe image strip (paper figure), removed from the page and kept for reference:
+    <div class="fstrip rv" aria-label="Paper figure: three keyframes overlaid, lighter is earlier">
+      <div class="fstrip-row">
+        <figure><img src="./static/images/scene_comparison/humoto_1_gt.jpg" loading="lazy" alt="HUMOTO ground truth"><figcaption><b>Ground truth</b></figcaption></figure>
+        <figure><img src="./static/images/scene_comparison/humoto_1_pose2room.jpg" loading="lazy" alt="HUMOTO, cascade with Pose2Room"><figcaption>Cascade · Pose2Room</figcaption></figure>
+        <figure><img src="./static/images/scene_comparison/humoto_1_summon.jpg" loading="lazy" alt="HUMOTO, cascade with SUMMON"><figcaption>Cascade · SUMMON</figcaption></figure>
+        <figure><img src="./static/images/scene_comparison/humoto_1_ours.jpg" loading="lazy" alt="HUMOTO, IMU4D"><figcaption><b>IMU4D</b></figcaption></figure>
+      </div>
+      <div class="fstrip-row">
+        <figure><img src="./static/images/scene_comparison/hiphi_1_gt.jpg" loading="lazy" alt="HiPhi ground truth"><figcaption><b>Ground truth</b></figcaption></figure>
+        <figure><img src="./static/images/scene_comparison/hiphi_1_objectpopup.jpg" loading="lazy" alt="HiPhi, cascade with Object Pop-up"><figcaption>Cascade · Object Pop-up</figcaption></figure>
+        <figure><img src="./static/images/scene_comparison/hiphi_1_tridi.jpg" loading="lazy" alt="HiPhi, cascade with TriDi"><figcaption>Cascade · TriDi</figcaption></figure>
+        <figure><img src="./static/images/scene_comparison/hiphi_1_ours.jpg" loading="lazy" alt="HiPhi, IMU4D"><figcaption><b>IMU4D</b></figcaption></figure>
+      </div>
+      <div class="fstrip-row">
+        <figure><img src="./static/images/scene_comparison/omomo_1_gt.jpg" loading="lazy" alt="OMOMO ground truth"><figcaption><b>Ground truth</b></figcaption></figure>
+        <figure><img src="./static/images/scene_comparison/omomo_1_objectpopup.jpg" loading="lazy" alt="OMOMO, cascade with Object Pop-up"><figcaption>Cascade · Object Pop-up</figcaption></figure>
+        <figure><img src="./static/images/scene_comparison/omomo_1_tridi.jpg" loading="lazy" alt="OMOMO, cascade with TriDi"><figcaption>Cascade · TriDi</figcaption></figure>
+        <figure><img src="./static/images/scene_comparison/omomo_1_ours.jpg" loading="lazy" alt="OMOMO, IMU4D"><figcaption><b>IMU4D</b></figcaption></figure>
+      </div>
+      <p class="fstrip-cap">Rows: HUMOTO, HiPhi, OMOMO. Each image overlays three keyframes (lighter = earlier). The cascade lifts MobilePoser’s motion to objects.</p>
+    </div>
+    -->
+  </div>
+</section>
+
+<!-- WHY IT WORKS -->
+<section class="sec band clip" id="why">
+  <div class="wrap-copy story-head">
+    <p class="eyebrow rv">Why it works</p>
+    <h2 class="hx rv">Ablations on IMU4D.</h2>
+    <p class="lede rv">Each card changes one design choice and keeps everything else fixed.</p>
+  </div>
+  <div class="track mtrack" id="wTrack">
+    <article class="wtile" style="background:var(--page)">
+      <h3 class="k">Does joint training help?</h3>
+      <p class="wt-a">Yes, most for text and objects.</p>
+      <ul class="legend" aria-hidden="true"><li><i style="background:#c7c7cc"></i>Single task</li><li><i style="background:#8e8e93"></i>Cascade (→)</li><li><i style="background:var(--blue)"></i>Joint (IMU4D)</li></ul>
+      <div class="opair">
+        <div class="cx" data-vchart="why-joint-text" role="img" aria-label="CIDEr on HumanML, higher is better: text alone 137.20, motion then text 127.70, joint 197.96."></div>
+        <div class="cx" data-vchart="why-joint-obj" role="img" aria-label="3D-IoU on HUMOTO in percent, higher is better: objects alone 1.76, motion then objects 1.09, joint 10.75."></div>
+      </div>
+    </article>
+    <article class="wtile" style="background:var(--page)">
+      <h3 class="k">Does IMU4D scale with the size of the LLM backbone?</h3>
+      <p class="wt-a">Yes, motion error drops as the backbone grows.</p>
+      <ul class="legend" aria-hidden="true"><li><i style="background:#c7c7cc"></i>GPT-2 medium · 355M</li><li><i style="background:#8e8e93"></i>Qwen3 · 0.6B</li><li><i style="background:var(--blue)"></i>Phi-1.5 · 1.3B (IMU4D)</li></ul>
+      <div class="opair">
+        <div class="cx" data-vchart="why-scale" role="img" aria-label="MPJPE on HumanML in mm, lower is better: GPT-2 medium (355M) 36.30, Qwen3 (0.6B) 26.52, Phi-1.5 (1.3B) 23.60."></div>
+        <div class="cx" data-vchart="why-scale-mte" role="img" aria-label="MTE on HumanML in mm, lower is better: GPT-2 medium (355M) 115.20, Qwen3 (0.6B) 67.49, Phi-1.5 (1.3B) 63.55."></div>
+      </div>
+    </article>
+    <article class="wtile" style="background:var(--page)">
+      <h3 class="k">Does large-scale motion–text pretraining help?</h3>
+      <p class="wt-a">Yes, for motion and moving objects.</p>
+      <ul class="legend" aria-hidden="true"><li><i style="background:#c7c7cc"></i>No pretraining</li><li><i style="background:var(--blue)"></i>Pretrained (IMU4D)</li></ul>
+      <div class="opair">
+        <div class="cx" data-vchart="why-pretrain" role="img" aria-label="MTE on OMOMO in mm, lower is better: no pretraining 116.39, pretrained 59.23."></div>
+        <div class="cx" data-vchart="why-pretrain-obj" role="img" aria-label="Tracking F1 on OMOMO in percent, higher is better: no pretraining 14.65, pretrained 24.35."></div>
+      </div>
+    </article>
+  </div>
+  <div class="wrap arrows" data-for="wTrack">
+    <button class="arrow" type="button" data-dir="-1" aria-label="Previous"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="arrow" type="button" data-dir="1" aria-label="Next"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+  <div class="wrap-copy">
+    <p class="tnote rv" style="margin-top:28px">See full ablation tables at <a href="https://arxiv.org/abs/2604.21926" target="_blank" rel="noopener">paper</a>, Tables 7–9.</p>
+  </div>
+  <!-- ablation tables: removed from the page and kept for reference
+  <div class="wrap-mid abl-wrap rv">
+    <h3 class="cmp-h">The ablations in full</h3>
+    <p class="abl-sub">The tables behind the three cards. Every row is IMU4D’s own model, with one thing changed.</p>
+      <div class="ttile">
+        <table class="dtable abl">
+          <caption>Backbone size<span>HumanML. Motion errors in mm (MPJRE in degrees), lower is better. Text scores, higher is better.</span></caption>
+          <thead>
+            <tr class="grp"><th></th><th></th><th colspan="5">Motion ↓</th><th colspan="5">Text ↑</th></tr>
+            <tr><th scope="col">Base model</th><th scope="col">Params</th><th scope="col">MPJPE</th><th scope="col">PA-MPJPE</th><th scope="col">MPJRE</th><th scope="col">MPJVE</th><th scope="col">MTE</th><th scope="col">ROUGE-L</th><th scope="col">CIDEr</th><th scope="col">BLEU@1</th><th scope="col">BLEU@4</th><th scope="col">BERT</th></tr>
+          </thead>
+          <tbody>
+          <tr><th scope="row">GPT-2 medium</th><td class="p">355M</td><td>36.30</td><td>27.15</td><td>7.13</td><td>47.16</td><td>115.20</td><td>41.11</td><td>169.25</td><td>35.32</td><td>7.68</td><td>31.76</td></tr>
+          <tr><th scope="row">Qwen3-0.6B</th><td class="p">0.6B</td><td>26.52</td><td>19.40</td><td>5.52</td><td>34.62</td><td>67.49</td><td>39.88</td><td>165.54</td><td>34.01</td><td>7.49</td><td>30.34</td></tr>
+          <tr class="us"><th scope="row">Phi-1.5 (IMU4D)</th><td class="p">1.3B</td><td class="b">23.60</td><td class="b">17.66</td><td class="b">4.99</td><td class="b">30.59</td><td class="b">63.55</td><td class="b">42.15</td><td class="b">180.09</td><td class="b">36.63</td><td class="b">8.78</td><td class="b">33.71</td></tr>
+          </tbody>
+        </table>
+        <p class="tnote">5 IMUs, 480 frames. All three are trained for 157k iterations, a shorter schedule than the full model.</p>
+      </div>
+      <div class="tgrid">
+        <div class="ttile">
+          <table class="dtable abl">
+            <caption>Joint vs. single-task: motion<span>HumanML. Errors in mm (MPJRE in degrees), lower is better.</span></caption>
+            <thead><tr><th scope="col">Training</th><th scope="col">MPJPE</th><th scope="col">PA-MPJPE</th><th scope="col">MPJRE</th><th scope="col">MPJVE</th><th scope="col">MTE</th></tr></thead>
+            <tbody>
+            <tr><th scope="row">Motion alone</th><td>16.76</td><td>12.59</td><td>3.65</td><td>21.69</td><td class="b">44.28</td></tr>
+            <tr class="us"><th scope="row">Joint (IMU4D)</th><td class="b">14.69</td><td class="b">11.32</td><td class="b">3.06</td><td class="b">19.31</td><td>48.50</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="ttile">
+          <table class="dtable abl">
+            <caption>Joint vs. single-task and cascade: text<span>HumanML. Higher is better.</span></caption>
+            <thead><tr><th scope="col">Training</th><th scope="col">ROUGE-L</th><th scope="col">CIDEr</th><th scope="col">BLEU@1</th><th scope="col">BLEU@4</th><th scope="col">BERT</th></tr></thead>
+            <tbody>
+            <tr><th scope="row">Text alone</th><td>37.28</td><td>137.20</td><td>30.67</td><td>3.98</td><td>25.79</td></tr>
+            <tr><th scope="row">Motion → text</th><td>35.28</td><td>127.70</td><td>28.95</td><td>3.37</td><td>21.23</td></tr>
+            <tr class="us"><th scope="row">Joint (IMU4D)</th><td class="b">43.35</td><td class="b">197.96</td><td class="b">38.08</td><td class="b">11.00</td><td class="b">35.17</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="ttile">
+          <table class="dtable abl">
+            <caption>Joint vs. single-task and cascade: objects<span>HUMOTO, in %. Higher is better.</span></caption>
+            <thead><tr><th scope="col">Training</th><th scope="col">3D-IoU</th><th scope="col">ID-P</th><th scope="col">ID-R</th></tr></thead>
+            <tbody>
+            <tr><th scope="row">Objects alone</th><td>1.76</td><td>14.71</td><td>15.15</td></tr>
+            <tr><th scope="row">Motion → objects</th><td>1.09</td><td>20.93</td><td>18.18</td></tr>
+            <tr class="us"><th scope="row">Joint (IMU4D)</th><td class="b">10.75</td><td class="b">26.87</td><td class="b">36.36</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="ttile">
+          <table class="dtable abl">
+            <caption>Motion–text pretraining<span>MPJPE and MTE in mm, lower is better. BERTScore, higher is better.</span></caption>
+            <thead><tr><th scope="col">Benchmark</th><th scope="col" class="l">Stage 1</th><th scope="col">MPJPE ↓</th><th scope="col">MTE ↓</th><th scope="col">BERT ↑</th></tr></thead>
+            <tbody>
+            <tr class="gstart"><th scope="row" class="bench" rowspan="2">HUMOTO</th><td class="p">No pretraining</td><td>63.80</td><td>230.54</td><td>20.50</td></tr>
+            <tr class="us"><td class="p">Pretrained (IMU4D)</td><td class="b">31.41</td><td class="b">61.67</td><td class="b">22.87</td></tr>
+            <tr class="gstart"><th scope="row" class="bench" rowspan="2">OMOMO</th><td class="p">No pretraining</td><td>43.45</td><td>116.39</td><td>63.17</td></tr>
+            <tr class="us"><td class="p">Pretrained (IMU4D)</td><td class="b">31.25</td><td class="b">59.23</td><td class="b">63.45</td></tr>
+            <tr class="gstart"><th scope="row" class="bench" rowspan="2">HiPhi</th><td class="p">No pretraining</td><td>30.26</td><td>80.68</td><td>23.63</td></tr>
+            <tr class="us"><td class="p">Pretrained (IMU4D)</td><td class="b">21.59</td><td class="b">52.11</td><td class="b">24.66</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p class="tnote">5 IMUs, 480 frames. Bold: best in each column. “Alone” rows predict one output straight from the IMUs. “→” rows feed the predicted motion into a motion-to-text or motion-to-object model. All joint-training rows share one architecture and training setup. “No pretraining” trains directly from Show-o for the same number of iterations.</p>
+  </div>
+  -->
+</section>
+
+<!-- MORE TO EXPLORE -->
+<section class="sec clip" id="more">
+  <div class="wrap">
+    <h2 class="hl-head rv">More to explore.</h2>
+    <p class="lede rv">Three more results from the same model: objects on datasets without object labels, objects edited with text, and different objects sampled for the same motion.</p>
+    <div class="xp-chips xp-grid" role="tablist" aria-label="More results">
+      <button class="xp-chip" role="tab" id="xt-ood" aria-controls="xp-ood" aria-selected="true"><b><i>01</i>Unseen datasets</b><span>Objects on HumanML3D and LINGO</span></button>
+      <button class="xp-chip" role="tab" id="xt-edit" aria-controls="xp-edit" aria-selected="false" tabindex="-1"><b><i>02</i>Edit with text</b><span>Swap the object name</span></button>
+      <button class="xp-chip" role="tab" id="xt-objs" aria-controls="xp-objs" aria-selected="false" tabindex="-1"><b><i>03</i>Object diversity</b><span>Different objects, same body</span></button>
+    </div>
+    <div class="xp-panel" role="tabpanel" id="xp-ood" aria-labelledby="xt-ood">
+      <p class="lede">HumanML3D and LINGO have <b>no object labels</b>, yet IMU4D predicts objects that fit the motion, from the IMU signals alone.</p>
+      <div class="xp-stage">
+        <div class="mc-root" id="ood-object" data-manifest="OOD_OBJECT_MANIFEST" data-hide-group-title data-text-keys="ours">
+          <div class="mc-toolbar"></div>
+          <div class="mc-loading">Loading samples…</div>
+          <div class="mc-samples"></div>
         </div>
       </div>
     </div>
-  </section>
 
-  <section class="site-teaser">
-    <div class="container is-max-widescreen">
-      <div class="site-video-frame" id="overview-video">
-        <video id="teaser-video" playsinline preload="metadata" poster="./static/videos/teaser/poster.jpg">
-          <source src="./static/videos/teaser/teaser_1080p.mp4" type="video/mp4">
-        </video>
-        <button class="site-video-play" type="button" aria-label="Play overview video">
-          <span class="site-video-play-icon"><i class="fas fa-play"></i></span>
-          <span class="site-video-play-label">Watch the overview &middot; 1:34 &middot; with sound</span>
-        </button>
+    <div class="xp-panel" role="tabpanel" id="xp-edit" aria-labelledby="xt-edit" hidden>
+      <p class="lede">Keep the predicted motion and caption, and <b>change only the object name</b> in the caption. IMU4D outputs a new object that matches the text and still follows the motion.</p>
+      <div class="xp-stage">
+        <div class="mc-root" id="swap-comparison" data-tabs='["OMOMO","HiPhi"]' data-manifest="SWAP_MANIFEST" data-method-labels='{"orig": "IMU4D"}'
+             data-sample-picks='{"omomo": [1, 4], "hiphi": [1, 3]}'>
+          <div class="mc-toolbar"></div>
+          <div class="mc-loading">Loading samples…</div>
+          <div class="mc-samples"></div>
+        </div>
       </div>
-
     </div>
-  </section>
 
-  <section class="section section-alt site-overview">
-    <div class="container is-max-widescreen">
-      <h2 class="title is-3 section-title has-text-centered">Overview</h2>
-      <p class="site-tldr">
-        <strong>IMU4D</strong> is a unified multimodal model that jointly predicts <strong>human motion</strong>,
-        <strong>activity descriptions</strong>, and the <strong>3D objects the person interacts with</strong>,
-        purely from <strong>wearable IMU signals</strong> in earbuds, a watch and a phone.
-      </p>
-
-      <figure class="site-figure">
-        <img src="./static/images/new_teasor.png" alt="IMU4D teaser: IMU time series from earbuds, watch and smartphone are turned into 4D human-object recovery (SMPL-X motion, text description, 3D objects)">
-      </figure>
-    </div>
-  </section>
-
-  <!-- ══════════════════════════════════════════════════════
-       REAL-WORLD IMU → MOTION / Text
-       ══════════════════════════════════════════════════════ -->
-  <section class="section">
-    <div class="container is-max-widescreen">
-
-      <h2 class="title is-3 section-title has-text-centered">Real-world IMU &rarr; Motion / Text</h2>
-
-
-      <template id="mc-sample-template">
-        <article class="mc-card">
-          <div class="mc-stage">
-            <video class="mc-composite-video" muted playsinline preload="none"></video>
-            <button class="mc-nav mc-nav-prev" type="button" aria-label="Previous sample">&lsaquo;</button>
-            <button class="mc-nav mc-nav-next" type="button" aria-label="Next sample">&rsaquo;</button>
-          </div>
-          <div class="mc-text-results" aria-label="Text results"></div>
-          <div class="mc-controls">
-            <button class="mc-play" type="button">Play</button>
-            <input class="mc-timeline" type="range" min="0" max="1000" value="0" aria-label="Video timeline">
-            <span class="mc-clock">0:00 / 0:00</span>
-            <select class="mc-speed" aria-label="Playback speed">
-              <option value="0.5">0.5&times;</option>
-              <option value="1" selected>1&times;</option>
-              <option value="1.5">1.5&times;</option>
-              <option value="2">2&times;</option>
-            </select>
-          </div>
-        </article>
-      </template>
-
-      <div class="mc-root" id="realworld-comparison" data-manifest="REALWORLD_MANIFEST,COMPARISON_MANIFEST"
-           data-datasets="ncsa_meeting_room,ncsa_meeting_room_scene3,ncsa_v3,dipimu,imuposer"
-           data-dataset-names='{"ncsa_meeting_room": "Meeting Room (3pt, 1 AirPod + smartphone + smartwatch)", "ncsa_meeting_room_scene3": "Meeting Room (2pt, smartwatch + smartphone)", "ncsa_v3": "Apartment (3pt, 1 AirPod + smartphone + smartwatch)", "dipimu": "DIP-IMU (3pt, head + left wrist + right thigh)", "imuposer": "IMUPoser (3pt, head + left wrist + right pocket)"}'
-           data-sample-picks='{"ncsa_meeting_room": [3, 5, 11], "ncsa_meeting_room_scene3": [1, 5, 6], "ncsa_v3": [7, 15, 17], "dipimu": [1, 3, 9, 5, 18], "imuposer": [1, 2, 5, 9, 19]}'>
-        <div class="mc-heading">
-          <div>
-            <p class="has-text-justified">
-              All inputs in this section are <strong>real-world IMU captures</strong>.
-              Meeting Room and Apartment GT captions are annotated from the RGB videos with Qwen3-VL and condensed to one short sentence.
-            </p>
-          </div>
+    <div class="xp-panel" role="tabpanel" id="xp-objs" aria-labelledby="xt-objs" hidden>
+      <p class="lede">The body is decoded once and <b>shared by every sample</b>; each sample draws its own caption, objects and layout.</p>
+      <div class="xp-stage">
+        <div class="mc-root" id="scene-diversity" data-tabs='["HUMOTO · static","OMOMO · moving","HiPhi · moving"]' data-manifest="SCENE_SAMPLING_MANIFEST"
+             data-dataset-names='{"humoto": "HUMOTO (static objects)", "omomo": "OMOMO (dynamic objects)", "hiphi": "HiPHI (dynamic objects)"}'
+             data-sample-picks='{"humoto": [1, 6, 7], "omomo": [2, 3, 6], "hiphi": [1, 2, 6]}'>
+          <div class="mc-toolbar"></div>
+          <div class="mc-loading">Loading samples…</div>
+          <div class="mc-samples"></div>
         </div>
-
-        <div class="mc-toolbar">
-          <span class="mc-toolbar-hint">Use &lsaquo; / &rsaquo; on the video or the dots to browse samples.</span>
-          <button class="mc-autonext" type="button" aria-pressed="true">Auto-next: On</button>
-        </div>
-
-        <div class="mc-loading">
-          Basic preview mode. Open through a local HTTP server for synchronized playback and sample browsing.
-        </div>
-        <div class="mc-static-fallback">
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>DIP-IMU (3pt, head + left wrist + right thigh)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/dipimu/dipimu_s_10_01_b_frames-000480-000960-82edaa0b/poster.jpg">
-              <source src="./static/videos/model_comparison/dipimu/dipimu_s_10_01_b_frames-000480-000960-82edaa0b/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>DIP-IMU (3pt, head + left wrist + right thigh)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/dipimu/dipimu_s_09_04_frames-000000-000480-7499f7b1/poster.jpg">
-              <source src="./static/videos/model_comparison/dipimu/dipimu_s_09_04_frames-000000-000480-7499f7b1/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>DIP-IMU (3pt, head + left wrist + right thigh)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/dipimu/dipimu_s_10_04_a_frames-000000-000427-1461a121/poster.jpg">
-              <source src="./static/videos/model_comparison/dipimu/dipimu_s_10_04_a_frames-000000-000427-1461a121/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>DIP-IMU (3pt, head + left wrist + right thigh)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/dipimu/dipimu_s_09_03_a_frames-000000-000480-f599ff7d/poster.jpg">
-              <source src="./static/videos/model_comparison/dipimu/dipimu_s_09_03_a_frames-000000-000480-f599ff7d/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>DIP-IMU (3pt, head + left wrist + right thigh)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/dipimu/dipimu_s_10_04_c_frames-000480-000960-b1b26f39/poster.jpg">
-              <source src="./static/videos/model_comparison/dipimu/dipimu_s_10_04_c_frames-000480-000960-b1b26f39/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>DIP-IMU (3pt, head + left wrist + right thigh)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/dipimu/dipimu_s_10_05_frames-000480-000960-974b9caa/poster.jpg">
-              <source src="./static/videos/model_comparison/dipimu/dipimu_s_10_05_frames-000480-000960-974b9caa/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>DIP-IMU (3pt, head + left wrist + right thigh)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/dipimu/dipimu_s_10_02_frames-001440-001804-fb0b502f/poster.jpg">
-              <source src="./static/videos/model_comparison/dipimu/dipimu_s_10_02_frames-001440-001804-fb0b502f/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>DIP-IMU (3pt, head + left wrist + right thigh)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/dipimu/dipimu_s_10_04_b_frames-000000-000480-da8ce5c4/poster.jpg">
-              <source src="./static/videos/model_comparison/dipimu/dipimu_s_10_04_b_frames-000000-000480-da8ce5c4/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>DIP-IMU (3pt, head + left wrist + right thigh)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/dipimu/dipimu_s_10_03_a_frames-000960-001440-64a1d8f2/poster.jpg">
-              <source src="./static/videos/model_comparison/dipimu/dipimu_s_10_03_a_frames-000960-001440-64a1d8f2/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>DIP-IMU (3pt, head + left wrist + right thigh)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/dipimu/dipimu_s_10_03_b_frames-001440-001870-7d2d7b6d/poster.jpg">
-              <source src="./static/videos/model_comparison/dipimu/dipimu_s_10_03_b_frames-001440-001870-7d2d7b6d/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>DIP-IMU (3pt, head + left wrist + right thigh)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/dipimu/dipimu_s_09_05_frames-000000-000480-dbec0bcc/poster.jpg">
-              <source src="./static/videos/model_comparison/dipimu/dipimu_s_09_05_frames-000000-000480-dbec0bcc/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>DIP-IMU (3pt, head + left wrist + right thigh)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/dipimu/dipimu_s_09_01_a_frames-001920-002373-7be1b4d0/poster.jpg">
-              <source src="./static/videos/model_comparison/dipimu/dipimu_s_09_01_a_frames-001920-002373-7be1b4d0/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>DIP-IMU (3pt, head + left wrist + right thigh)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/dipimu/dipimu_s_09_01_b_frames-000000-000480-666d031e/poster.jpg">
-              <source src="./static/videos/model_comparison/dipimu/dipimu_s_09_01_b_frames-000000-000480-666d031e/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>DIP-IMU (3pt, head + left wrist + right thigh)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/dipimu/dipimu_s_09_03_a_frames-000480-000960-e5a5a34c/poster.jpg">
-              <source src="./static/videos/model_comparison/dipimu/dipimu_s_09_03_a_frames-000480-000960-e5a5a34c/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>DIP-IMU (3pt, head + left wrist + right thigh)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/dipimu/dipimu_s_10_03_a_frames-000480-000960-620ba7cd/poster.jpg">
-              <source src="./static/videos/model_comparison/dipimu/dipimu_s_10_03_a_frames-000480-000960-620ba7cd/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>DIP-IMU (3pt, head + left wrist + right thigh)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/dipimu/dipimu_s_09_03_b_frames-000000-000480-aa5a697a/poster.jpg">
-              <source src="./static/videos/model_comparison/dipimu/dipimu_s_09_03_b_frames-000000-000480-aa5a697a/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>DIP-IMU (3pt, head + left wrist + right thigh)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/dipimu/dipimu_s_09_01_b_frames-000480-000960-051fc665/poster.jpg">
-              <source src="./static/videos/model_comparison/dipimu/dipimu_s_09_01_b_frames-000480-000960-051fc665/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>DIP-IMU (3pt, head + left wrist + right thigh)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/dipimu/dipimu_s_09_05_frames-001440-001920-21d76c15/poster.jpg">
-              <source src="./static/videos/model_comparison/dipimu/dipimu_s_09_05_frames-001440-001920-21d76c15/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>DIP-IMU (3pt, head + left wrist + right thigh)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/dipimu/dipimu_s_10_01_b_frames-000000-000480-5b94530b/poster.jpg">
-              <source src="./static/videos/model_comparison/dipimu/dipimu_s_10_01_b_frames-000000-000480-5b94530b/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>DIP-IMU (3pt, head + left wrist + right thigh)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/dipimu/dipimu_s_09_03_a_frames-000960-001440-6a9d15b2/poster.jpg">
-              <source src="./static/videos/model_comparison/dipimu/dipimu_s_09_03_a_frames-000960-001440-6a9d15b2/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>IMUPoser (3pt, head + left wrist + right pocket)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/imuposer/imuposer_P9_1_ArmRaises_frames-000000-000480-27adbaab/poster.jpg">
-              <source src="./static/videos/model_comparison/imuposer/imuposer_P9_1_ArmRaises_frames-000000-000480-27adbaab/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>IMUPoser (3pt, head + left wrist + right pocket)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/imuposer/imuposer_P9_13_Joogging_frames-000480-000960-4f628ab4/poster.jpg">
-              <source src="./static/videos/model_comparison/imuposer/imuposer_P9_13_Joogging_frames-000480-000960-4f628ab4/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>IMUPoser (3pt, head + left wrist + right pocket)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/imuposer/imuposer_P10_15_Jogging_frames-000000-000480-26190d87/poster.jpg">
-              <source src="./static/videos/model_comparison/imuposer/imuposer_P10_15_Jogging_frames-000000-000480-26190d87/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>IMUPoser (3pt, head + left wrist + right pocket)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/imuposer/imuposer_P10_5_Walking_frames-000480-000960-6875b3db/poster.jpg">
-              <source src="./static/videos/model_comparison/imuposer/imuposer_P10_5_Walking_frames-000480-000960-6875b3db/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>IMUPoser (3pt, head + left wrist + right pocket)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/imuposer/imuposer_P10_9_Pushups_frames-000000-000335-e6800b09/poster.jpg">
-              <source src="./static/videos/model_comparison/imuposer/imuposer_P10_9_Pushups_frames-000000-000335-e6800b09/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>IMUPoser (3pt, head + left wrist + right pocket)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/imuposer/imuposer_P9_14_Sitting_frames-000000-000480-1be1c838/poster.jpg">
-              <source src="./static/videos/model_comparison/imuposer/imuposer_P9_14_Sitting_frames-000000-000480-1be1c838/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>IMUPoser (3pt, head + left wrist + right pocket)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/imuposer/imuposer_P9_4_LowerBody_frames-000000-000480-10162d49/poster.jpg">
-              <source src="./static/videos/model_comparison/imuposer/imuposer_P9_4_LowerBody_frames-000000-000480-10162d49/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>IMUPoser (3pt, head + left wrist + right pocket)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/imuposer/imuposer_P9_13_Joogging_frames-000000-000480-8afd73cd/poster.jpg">
-              <source src="./static/videos/model_comparison/imuposer/imuposer_P9_13_Joogging_frames-000000-000480-8afd73cd/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>IMUPoser (3pt, head + left wrist + right pocket)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/imuposer/imuposer_P10_17_JumpingJacks_frames-000000-000398-e591d2f0/poster.jpg">
-              <source src="./static/videos/model_comparison/imuposer/imuposer_P10_17_JumpingJacks_frames-000000-000398-e591d2f0/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>IMUPoser (3pt, head + left wrist + right pocket)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/imuposer/imuposer_P10_5_Walking_frames-000960-001440-a3b38a1b/poster.jpg">
-              <source src="./static/videos/model_comparison/imuposer/imuposer_P10_5_Walking_frames-000960-001440-a3b38a1b/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>IMUPoser (3pt, head + left wrist + right pocket)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/imuposer/imuposer_P10_16_sitting_frames-000000-000439-98e3260b/poster.jpg">
-              <source src="./static/videos/model_comparison/imuposer/imuposer_P10_16_sitting_frames-000000-000439-98e3260b/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>IMUPoser (3pt, head + left wrist + right pocket)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/imuposer/imuposer_P10_4_LowerBody_frames-000480-000960-9ba71c03/poster.jpg">
-              <source src="./static/videos/model_comparison/imuposer/imuposer_P10_4_LowerBody_frames-000480-000960-9ba71c03/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>IMUPoser (3pt, head + left wrist + right pocket)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/imuposer/imuposer_P9_7_Punching_frames-000000-000370-83d8adcd/poster.jpg">
-              <source src="./static/videos/model_comparison/imuposer/imuposer_P9_7_Punching_frames-000000-000370-83d8adcd/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>IMUPoser (3pt, head + left wrist + right pocket)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/imuposer/imuposer_P9_5_Walking_frames-000480-000960-0cd35fc5/poster.jpg">
-              <source src="./static/videos/model_comparison/imuposer/imuposer_P9_5_Walking_frames-000480-000960-0cd35fc5/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>IMUPoser (3pt, head + left wrist + right pocket)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/imuposer/imuposer_P9_15_JumpingJacks_frames-000000-000421-3130c4ad/poster.jpg">
-              <source src="./static/videos/model_comparison/imuposer/imuposer_P9_15_JumpingJacks_frames-000000-000421-3130c4ad/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>IMUPoser (3pt, head + left wrist + right pocket)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/imuposer/imuposer_P9_5_Walking_frames-000960-001440-7bc04f24/poster.jpg">
-              <source src="./static/videos/model_comparison/imuposer/imuposer_P9_5_Walking_frames-000960-001440-7bc04f24/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>IMUPoser (3pt, head + left wrist + right pocket)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/imuposer/imuposer_P9_5_Walking_frames-001920-002400-d0957723/poster.jpg">
-              <source src="./static/videos/model_comparison/imuposer/imuposer_P9_5_Walking_frames-001920-002400-d0957723/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>IMUPoser (3pt, head + left wrist + right pocket)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/imuposer/imuposer_P9_4_LowerBody_frames-000480-000960-6ab915af/poster.jpg">
-              <source src="./static/videos/model_comparison/imuposer/imuposer_P9_4_LowerBody_frames-000480-000960-6ab915af/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>IMUPoser (3pt, head + left wrist + right pocket)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/imuposer/imuposer_P9_6_TennisSwings_frames-000000-000455-1ac89705/poster.jpg">
-              <source src="./static/videos/model_comparison/imuposer/imuposer_P9_6_TennisSwings_frames-000000-000455-1ac89705/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>IMUPoser (3pt, head + left wrist + right pocket)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/imuposer/imuposer_P10_15_Jogging_frames-000480-000819-16102252/poster.jpg">
-              <source src="./static/videos/model_comparison/imuposer/imuposer_P10_15_Jogging_frames-000480-000819-16102252/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-        </div>
-        <div class="mc-samples"></div>
       </div>
-
     </div>
-  </section>
-
-
-  <!-- ══════════════════════════════════════════════════════
-       SYNTHETIC IMU → MOTION / TEXT
-       ══════════════════════════════════════════════════════ -->
-  <section class="section section-alt">
-    <div class="container is-max-widescreen">
-
-      <h2 class="title is-3 section-title has-text-centered">Synthetic IMU &rarr; Motion / Text</h2>
-
-
-      <div class="mc-root" id="model-comparison" data-datasets="humanml"
+  </div>
+  <!-- More-to-explore tabs removed from the page and kept for reference (Synthetic IMU, Caption diversity, Relocalization)
+    <button class="xp-chip" role="tab" id="xt-synth" aria-controls="xp-synth" aria-selected="true"><b>Synthetic IMU</b><span>Motion and text on HumanML3D</span></button>
+    <button class="xp-chip" role="tab" id="xt-text" aria-controls="xp-text" aria-selected="false" tabindex="-1"><b>Caption diversity</b><span>32 captions from one input</span></button>
+    <button class="xp-chip" role="tab" id="xt-reloc" aria-controls="xp-reloc" aria-selected="false" tabindex="-1"><b>Relocalization</b><span>Where you are, in a known room</span></button>
+    <div class="xp-panel" role="tabpanel" id="xp-synth" aria-labelledby="xt-synth">
+      <p class="lede">IMU signals <b>synthesized from motion capture</b> on HumanML3D, with 5 IMUs (head, both wrists, both pockets).</p>
+      <div class="mc-root" id="model-comparison" data-datasets="humanml" data-hide-group-title
            data-dataset-names='{"humanml": "HumanML3D (5pt, head + both wrists + both pockets)"}'
            data-sample-picks='{"humanml": [3, 4, 6, 8, 12]}'>
-        <div class="mc-heading">
-          <div>
-            <p class="has-text-justified">
-              The IMU signals in this section are <strong>synthesized from motion sequences</strong>.
-            </p>
-          </div>
-        </div>
-
-        <div class="mc-toolbar">
-          <span class="mc-toolbar-hint">Use &lsaquo; / &rsaquo; on the video or the dots to browse samples.</span>
-          <button class="mc-autonext" id="mc-autonext" type="button" aria-pressed="true">Auto-next: On</button>
-        </div>
-
-        <div class="mc-loading" id="mc-loading">
-          Basic preview mode. Open through a local HTTP server for synchronized playback and sample browsing.
-        </div>
-        <div class="mc-static-fallback" id="mc-static-fallback">
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>HumanML3D (5pt, head + both wrists + both pockets)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/humanml/MotionUnion_humanml_M010351_0-51c60c2e/poster.jpg">
-              <source src="./static/videos/model_comparison/humanml/MotionUnion_humanml_M010351_0-51c60c2e/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>HumanML3D (5pt, head + both wrists + both pockets)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/humanml/MotionUnion_humanml_M003418_2-a27ae4aa/poster.jpg">
-              <source src="./static/videos/model_comparison/humanml/MotionUnion_humanml_M003418_2-a27ae4aa/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>HumanML3D (5pt, head + both wrists + both pockets)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/humanml/MotionUnion_humanml_001282_0-5de2f909/poster.jpg">
-              <source src="./static/videos/model_comparison/humanml/MotionUnion_humanml_001282_0-5de2f909/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>HumanML3D (5pt, head + both wrists + both pockets)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/humanml/MotionUnion_humanml_M008022_1-227cc3cd/poster.jpg">
-              <source src="./static/videos/model_comparison/humanml/MotionUnion_humanml_M008022_1-227cc3cd/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>HumanML3D (5pt, head + both wrists + both pockets)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/humanml/MotionUnion_humanml_000044_2-8b1d0491/poster.jpg">
-              <source src="./static/videos/model_comparison/humanml/MotionUnion_humanml_000044_2-8b1d0491/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>HumanML3D (5pt, head + both wrists + both pockets)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/humanml/MotionUnion_humanml_012973_2-24470f3c/poster.jpg">
-              <source src="./static/videos/model_comparison/humanml/MotionUnion_humanml_012973_2-24470f3c/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>HumanML3D (5pt, head + both wrists + both pockets)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/humanml/MotionUnion_humanml_M009548_1-d92720a2/poster.jpg">
-              <source src="./static/videos/model_comparison/humanml/MotionUnion_humanml_M009548_1-d92720a2/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>HumanML3D (5pt, head + both wrists + both pockets)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/humanml/MotionUnion_humanml_M012716_2-704b3e5b/poster.jpg">
-              <source src="./static/videos/model_comparison/humanml/MotionUnion_humanml_M012716_2-704b3e5b/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>HumanML3D (5pt, head + both wrists + both pockets)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/humanml/MotionUnion_humanml_M003572_1-2014809e/poster.jpg">
-              <source src="./static/videos/model_comparison/humanml/MotionUnion_humanml_M003572_1-2014809e/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>HumanML3D (5pt, head + both wrists + both pockets)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/humanml/MotionUnion_humanml_M004739_0-fdf4630f/poster.jpg">
-              <source src="./static/videos/model_comparison/humanml/MotionUnion_humanml_M004739_0-fdf4630f/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>HumanML3D (5pt, head + both wrists + both pockets)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/humanml/MotionUnion_humanml_M014267_1-80e11537/poster.jpg">
-              <source src="./static/videos/model_comparison/humanml/MotionUnion_humanml_M014267_1-80e11537/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>HumanML3D (5pt, head + both wrists + both pockets)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/humanml/MotionUnion_humanml_011212_1-f3b9b838/poster.jpg">
-              <source src="./static/videos/model_comparison/humanml/MotionUnion_humanml_011212_1-f3b9b838/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>HumanML3D (5pt, head + both wrists + both pockets)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/humanml/MotionUnion_humanml_M007189_0-e003147e/poster.jpg">
-              <source src="./static/videos/model_comparison/humanml/MotionUnion_humanml_M007189_0-e003147e/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>HumanML3D (5pt, head + both wrists + both pockets)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/humanml/MotionUnion_humanml_007844_2-d08d6b53/poster.jpg">
-              <source src="./static/videos/model_comparison/humanml/MotionUnion_humanml_007844_2-d08d6b53/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>HumanML3D (5pt, head + both wrists + both pockets)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/humanml/MotionUnion_humanml_M004974_2-6e120634/poster.jpg">
-              <source src="./static/videos/model_comparison/humanml/MotionUnion_humanml_M004974_2-6e120634/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>HumanML3D (5pt, head + both wrists + both pockets)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/humanml/MotionUnion_humanml_004774_0-2751b2aa/poster.jpg">
-              <source src="./static/videos/model_comparison/humanml/MotionUnion_humanml_004774_0-2751b2aa/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>HumanML3D (5pt, head + both wrists + both pockets)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/humanml/MotionUnion_humanml_007067_0-fde1c1b2/poster.jpg">
-              <source src="./static/videos/model_comparison/humanml/MotionUnion_humanml_007067_0-fde1c1b2/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>HumanML3D (5pt, head + both wrists + both pockets)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/humanml/MotionUnion_humanml_M009300_1-0aa311a5/poster.jpg">
-              <source src="./static/videos/model_comparison/humanml/MotionUnion_humanml_M009300_1-0aa311a5/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>HumanML3D (5pt, head + both wrists + both pockets)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/humanml/MotionUnion_humanml_012054_1-5fe618e8/poster.jpg">
-              <source src="./static/videos/model_comparison/humanml/MotionUnion_humanml_012054_1-5fe618e8/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-          <article class="mc-static-card">
-            <div class="mc-static-title"><strong>HumanML3D (5pt, head + both wrists + both pockets)</strong></div>
-            <video controls muted loop playsinline preload="none" data-poster="./static/videos/model_comparison/humanml/MotionUnion_humanml_006433_2-801bde9a/poster.jpg">
-              <source src="./static/videos/model_comparison/humanml/MotionUnion_humanml_006433_2-801bde9a/comparison.mp4" type="video/mp4">
-            </video>
-          </article>
-        </div>
-        <div class="mc-samples" id="mc-samples"></div>
-      </div>
-
-    </div>
-  </section>
-
-
-  <!-- ══════════════════════════════════════════════════════
-       SYNTHETIC IMU → MOTION / TEXT / OBJECT
-       ══════════════════════════════════════════════════════ -->
-  <section class="section">
-    <div class="container is-max-widescreen">
-
-      <h2 class="title is-3 section-title has-text-centered">Synthetic IMU &rarr; Motion / Text / Object</h2>
-
-
-      <div class="mc-root" id="scene-comparison" data-manifest="SCENE_MANIFEST" data-datasets="humoto,hiphi,omomo"
-           data-dataset-names='{"humoto": "HUMOTO (static objects, 5pt, head + both wrists + both pockets)", "hiphi": "HiPHI (dynamic objects, 5pt, head + both wrists + both pockets)", "omomo": "OMOMO (dynamic objects, 5pt, head + both wrists + both pockets)"}'
-           data-sample-picks='{"humoto": [2, 4, 9, 14, 15], "hiphi": [13, 6, 14, 8, 15], "omomo": [1, 3, 7, 10, 11]}'>
-        <div class="mc-heading">
-          <div>
-            <p class="has-text-justified">
-              The IMU signals in this section are <strong>synthesized from motion sequences</strong>.
-            </p>
-          </div>
-        </div>
-
-        <div class="mc-toolbar">
-          <span class="mc-toolbar-hint">Use &lsaquo; / &rsaquo; on the video or the dots to browse samples.</span>
-          <button class="mc-autonext" type="button" aria-pressed="true">Auto-next: On</button>
-        </div>
-
-        <div class="mc-loading">
-          Basic preview mode. Open through a local HTTP server for synchronized playback and sample browsing.
-        </div>
+        <div class="mc-toolbar"></div>
+        <div class="mc-loading">Loading samples…</div>
         <div class="mc-samples"></div>
       </div>
-
     </div>
-  </section>
-
-
-  <!-- ══════════════════════════════════════════════════════
-       OUT-OF-DISTRIBUTION OBJECT GENERATION
-       ══════════════════════════════════════════════════════ -->
-  <section class="section section-alt">
-    <div class="container is-max-widescreen">
-
-      <h2 class="title is-3 section-title has-text-centered">Out-Of-Distribution Object Generation</h2>
-
-
-      <div class="mc-root" id="ood-object" data-manifest="OOD_OBJECT_MANIFEST"
-           data-hide-group-title data-text-keys="ours">
-        <div class="mc-heading">
-          <div>
-            <p class="has-text-justified">
-              To show out-of-domain generalization, we test our model on HumanML3D and LINGO, two datasets <strong>without object annotations</strong>.
-              Our model is never trained on these two datasets for the object generation task, yet it still predicts plausible objects from the IMU signals alone.
-            </p>
-          </div>
-        </div>
-        <div class="mc-toolbar">
-          <span class="mc-toolbar-hint">Use &lsaquo; / &rsaquo; on the video or the dots to browse samples.</span>
-          <button class="mc-autonext" type="button" aria-pressed="true">Auto-next: On</button>
-        </div>
-
-        <div class="mc-loading">
-          Basic preview mode. Open through a local HTTP server for synchronized playback and sample browsing.
-        </div>
-        <div class="mc-samples"></div>
-      </div>
-
-    </div>
-  </section>
-
-
-  <!-- ══════════════════════════════════════════════════════
-       TEXT SAMPLING DIVERSITY
-       ══════════════════════════════════════════════════════ -->
-  <section class="section">
-    <div class="container is-max-widescreen">
-
-      <h2 class="title is-3 section-title has-text-centered">Text Sampling Diversity</h2>
-
-
-      <div class="td-root" id="text-diversity">
-        <div class="mc-heading">
-          <div>
-            <p class="has-text-justified">
-              Our model supports sampling diverse text descriptions.
-              Given the <strong>same IMU input</strong> (HumanML3D, 5 sensors), we sample 32 captions from our model. Each bar shows how often a caption was sampled, with its perplexity (PPL); the greedy-decoded caption is tagged.
-            </p>
-          </div>
-        </div>
-        <div class="td-grid">
+    <div class="xp-panel" role="tabpanel" id="xp-text" aria-labelledby="xt-text" hidden>
+      <p class="lede">From the <b>same IMU input</b> (HumanML3D, 5 sensors), we sample 32 captions. Each bar shows how often a caption was sampled, with its perplexity (PPL); the greedy-decoded caption is tagged.</p>
+      <div class="td-grid">
         <article class="td-card">
-          <video controls muted loop playsinline preload="metadata" poster="./static/videos/text_diversity/006449_2/poster.jpg">
+          <video controls muted loop playsinline preload="none" poster="./static/videos/text_diversity/006449_2/poster.jpg">
             <source src="./static/videos/text_diversity/006449_2/comparison.mp4" type="video/mp4">
           </video>
           <p class="td-gt"><strong>GT</strong> A person is kicking a ball in a manner similar to soccer.</p>
@@ -667,7 +596,7 @@
           <p class="td-foot">7 distinct captions in 32 samples</p>
         </article>
         <article class="td-card">
-          <video controls muted loop playsinline preload="metadata" poster="./static/videos/text_diversity/M008653_0/poster.jpg">
+          <video controls muted loop playsinline preload="none" poster="./static/videos/text_diversity/M008653_0/poster.jpg">
             <source src="./static/videos/text_diversity/M008653_0/comparison.mp4" type="video/mp4">
           </video>
           <p class="td-gt"><strong>GT</strong> A person ascends four steps with their left hand on the railing.</p>
@@ -681,7 +610,7 @@
           <p class="td-foot">13 distinct captions in 32 samples</p>
         </article>
         <article class="td-card">
-          <video controls muted loop playsinline preload="metadata" poster="./static/videos/text_diversity/M009389_0/poster.jpg">
+          <video controls muted loop playsinline preload="none" poster="./static/videos/text_diversity/M009389_0/poster.jpg">
             <source src="./static/videos/text_diversity/M009389_0/comparison.mp4" type="video/mp4">
           </video>
           <p class="td-gt"><strong>GT</strong> A person stands up and then bounces up and down.</p>
@@ -695,7 +624,7 @@
           <p class="td-foot">15 distinct captions in 32 samples</p>
         </article>
         <article class="td-card">
-          <video controls muted loop playsinline preload="metadata" poster="./static/videos/text_diversity/006868_2/poster.jpg">
+          <video controls muted loop playsinline preload="none" poster="./static/videos/text_diversity/006868_2/poster.jpg">
             <source src="./static/videos/text_diversity/006868_2/comparison.mp4" type="video/mp4">
           </video>
           <p class="td-gt"><strong>GT</strong> A person slowly lowers themselves and places their right hand on the ground.</p>
@@ -708,161 +637,117 @@
           </ol>
           <p class="td-foot">13 distinct captions in 32 samples</p>
         </article>
-        </div>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- ══════════════════════════════════════════════════════
-       SCENE SAMPLING DIVERSITY
-       ══════════════════════════════════════════════════════ -->
-  <section class="section section-alt">
-    <div class="container is-max-widescreen">
-
-      <h2 class="title is-3 section-title has-text-centered">Object Sampling Diversity</h2>
-
-
-      <div class="mc-root" id="scene-diversity" data-manifest="SCENE_SAMPLING_MANIFEST"
-           data-dataset-names='{"humoto": "HUMOTO (static objects)", "omomo": "OMOMO (dynamic objects)", "hiphi": "HiPHI (dynamic objects)"}'
-           data-sample-picks='{"humoto": [1, 6, 7], "omomo": [2, 3, 6], "hiphi": [1, 2, 6]}'>
-        <div class="mc-heading">
-          <div>
-            <p class="has-text-justified">
-              Our model also supports sampling diverse objects.
-              The body is <strong>decoded once and shared by every sample</strong>; each sample then draws its own caption, object
-              categories, object instances (meshes) and first-frame layout.
-            </p>
-          </div>
-        </div>
-        <div class="mc-toolbar">
-          <span class="mc-toolbar-hint">Use &lsaquo; / &rsaquo; on the video or the dots to browse samples.</span>
-          <button class="mc-autonext" type="button" aria-pressed="true">Auto-next: On</button>
-        </div>
-
-        <div class="mc-loading">
-          Basic preview mode. Open through a local HTTP server for synchronized playback and sample browsing.
-        </div>
-        <div class="mc-samples"></div>
-      </div>
-
-    </div>
-  </section>
-
-
-  <!-- ══════════════════════════════════════════════════════
-       Text-Conditioned Object Editing
-       ══════════════════════════════════════════════════════ -->
-  <section class="section">
-    <div class="container is-max-widescreen">
-
-      <h2 class="title is-3 section-title has-text-centered">Text-Conditioned Object Editing</h2>
-
-
-      <div class="mc-root" id="swap-comparison" data-manifest="SWAP_MANIFEST"
-           data-sample-picks='{"omomo": [1, 4], "hiphi": [1, 3]}'>
-        <div class="mc-heading">
-          <div>
-            <p class="has-text-justified">
-              For each clip, we keep the model's predicted motion and text, and <strong>replace only the object name</strong> in the text.
-              Given the same IMU input and the edited text, the model outputs a different object that fits the new text and still follows the motion.
-            </p>
-          </div>
-        </div>
-        <div class="mc-toolbar">
-          <span class="mc-toolbar-hint">Use &lsaquo; / &rsaquo; on the video or the dots to browse samples.</span>
-          <button class="mc-autonext" type="button" aria-pressed="true">Auto-next: On</button>
-        </div>
-
-        <div class="mc-loading">
-          Basic preview mode. Open through a local HTTP server for synchronized playback and sample browsing.
-        </div>
-        <div class="mc-samples"></div>
-      </div>
-
-    </div>
-  </section>
-
-
-  <!-- ══════════════════════════════════════════════════════
-       APPLICATIONS
-       ══════════════════════════════════════════════════════ -->
-  <section class="section section-alt">
-    <div class="container is-max-widescreen">
-
-      <h2 class="title is-3 section-title has-text-centered">Other Applications</h2>
-
-
-      <h3 class="title is-4 subsection-title">Relocalization (IMU &rarr; Motion + Absolute Location)</h3>
-      <div class="content has-text-justified" style="margin-bottom: 1.25rem;">
-        <p>
-          IMU signals only encode motion relative to the first frame. After fine-tuning on <strong>ParaHome</strong>, where every
-          sequence is captured in the same fixed scene, our model predicts the person's initial global position and orientation
-          in that scene from new IMU signals alone. This relies on a scene-specific prior learned during fine-tuning.
-        </p>
-      </div>
-      <div class="color-legend">
-        <span class="legend-badge"><span class="legend-dot legend-dot-white"></span> Ground Truth</span>
-        <span class="legend-badge"><span class="legend-dot legend-dot-blue"></span> Ours</span>
-      </div>
-      <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; margin-bottom: 2rem;">
-        <div class="video-card">
-          <video controls muted preload playsinline autoplay loop>
-            <source src="./static/videos/reloc_video/video_1.mp4" type="video/mp4">
-          </video>
-          <div class="video-card-caption"><span class="caption-sample">Sample 1</span></div>
-        </div>
-        <div class="video-card">
-          <video controls muted preload autoplay loop playsinline>
-            <source src="./static/videos/reloc_video/video_2.mp4" type="video/mp4">
-          </video>
-          <div class="video-card-caption"><span class="caption-sample">Sample 2</span></div>
-        </div>
-      </div>
-
-
-    </div>
-  </section>
-
-
-
-  <footer class="footer">
-    <div class="container">
-      <div class="columns is-centered">
-        <div class="column is-8">
-          <div class="content has-text-centered">
-            <p>
-              The template is borrowed from <a href="https://github.com/nerfies/nerfies.github.io">Nerfies</a>
-              and <a href="https://real2sim-eval.github.io/">Real2Sim-Eval</a>.
-            </p>
-          </div>
-        </div>
       </div>
     </div>
-  </footer>
+    <div class="xp-panel" role="tabpanel" id="xp-reloc" aria-labelledby="xt-reloc" hidden>
+      <p class="lede">IMU signals only describe motion relative to the first frame. After fine-tuning on <b>ParaHome</b>, where every sequence is captured in the same room, IMU4D predicts the person’s initial position and heading in that room from new IMU signals alone. This relies on a prior learned for that one scene.</p>
+      <p class="vkey" style="margin-top:20px" aria-hidden="true"><span><i style="background:#fff;box-shadow:inset 0 0 0 1.5px #86868b"></i>Ground truth</span><span><i style="background:#3b82f6"></i>IMU4D</span></p>
+      <div class="reloc">
+        <video controls muted loop playsinline preload="none"><source src="./static/videos/reloc_video/video_1.mp4" type="video/mp4"></video>
+        <video controls muted loop playsinline preload="none"><source src="./static/videos/reloc_video/video_2.mp4" type="video/mp4"></video>
+      </div>
+    </div>
+  -->
+</section>
 
-  <script src="./static/videos/model_comparison/manifest.js?v=20260925g"></script>
-  <script src="./static/videos/realworld_comparison/manifest.js?v=20260926w"></script>
-  <script src="./static/videos/scene_comparison/manifest.js?v=20260925h"></script>
-  <script src="./static/videos/scene_swap/manifest.js?v=20260925o"></script>
-  <script src="./static/videos/scene_sampling/manifest.js?v=20260925c"></script>
-  <script src="./static/videos/ood_object/manifest.js?v=20260926b"></script>
-  <script src="./static/js/model-comparison.js?v=20260926a"></script>
-  <script>
-    (function () {
-      var frame = document.getElementById('overview-video');
-      if (!frame) return;
-      var video = frame.querySelector('video');
-      var button = frame.querySelector('.site-video-play');
-      function start() {
-        video.controls = true;
-        frame.classList.add('is-playing');
-        video.play();
-      }
-      button.addEventListener('click', start);
-      video.addEventListener('play', function () { frame.classList.add('is-playing'); video.controls = true; });
-    })();
-  </script>
+<!-- SIDE BY SIDE -->
+<!-- SIDE BY SIDE, removed from the page and kept for reference:
+<section class="sec band" id="side">
+  <div class="wrap-mid">
+    <h2 class="hl-head rv">Side by side.</h2>
+    <div class="ctable rv">
+      <div class="ccols"><div><h3>Cascade</h3><p>MobilePoser → MotionGPT3 → object model</p></div><div><h3>IMU4D</h3><p>one model</p></div></div>
+      <div class="crow"><h4>Pipeline</h4><div class="ccols"><div>Three models, trained separately</div><div>One 1.3B language model, one sequence</div></div></div>
+      <div class="crow"><h4>Outputs</h4><div class="ccols"><div>Each stage reads the last stage’s output</div><div>Motion, text and objects, predicted together</div></div></div>
+      <div class="crow"><h4>Real-world joint error, IMU4D-Real</h4><div class="ccols"><div><b>87.5 mm</b>MobilePoser</div><div><b>37.1 mm</b>2.4× lower</div></div></div>
+      <div class="crow"><h4>Real-world drift, IMU4D-Real</h4><div class="ccols"><div><b>980 mm</b>MobilePoser</div><div><b>302 mm</b>3.2× lower</div></div></div>
+      <div class="crow"><h4>Drift over 16 s, HumanML</h4><div class="ccols"><div><b>275 mm</b></div><div><b>48.5 mm</b>5.7× lower</div></div></div>
+      <div class="crow"><h4>Object recall, HUMOTO</h4><div class="ccols"><div><b>16.2%</b>best of SUMMON, Pose2Room</div><div><b>36.4%</b></div></div></div>
+      <div class="crow"><h4>Moving-object F1@0.25, OMOMO</h4><div class="ccols"><div><b>13.6%</b>best of Object Pop-up, TriDi</div><div><b>24.4%</b></div></div></div>
+    </div>
+    <div class="sticky-cta" id="stickyCta"><a href="https://arxiv.org/abs/2604.21926" target="_blank" rel="noopener">Every table is in the paper <span aria-hidden="true">›</span></a></div>
+  </div>
+</section>
+-->
 
+<!-- FAQ -->
+<section class="sec band" id="faq">
+  <div class="wrap">
+    <h2 class="hl-head rv">Questions & Answers</h2>
+    <div class="faq-top"><button class="faq-all" id="faqAll" type="button" aria-expanded="false">Expand all <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5L5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+    <div class="faq" id="faqList">
+      <details><summary>Does IMU4D ever use a camera?<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+        <div class="ans"><p>No. <b>The only input is inertial signals</b> (acceleration and orientation) from a few wearables. The RGB frames on this page are shown so you can judge the results; the model never sees them.</p></div></details>
+      <details><summary>Is the comparison with the cascade fair?<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+        <div class="ans"><p><b>Every baseline is retrained on the same data as IMU4D.</b> To separate the formulation from the architecture, the paper also trains single-task, cascaded and joint versions of the same model. Joint training is generally best on most metrics.</p></div></details>
+      <details><summary>What are the limitations?<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+        <div class="ans"><p><b>Interpenetration.</b> The body and objects can still intersect, since nothing explicitly enforces contact; contact losses are future work.</p><p><b>Closed-set objects.</b> IMU4D only predicts object categories seen in training.</p></div></details>
+      <details><summary>Which devices, and where are they worn?<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+        <div class="ans"><p>The 3-IMU setup is <b>one earbud, one wrist and one thigh</b>: an earbud, a smartwatch and a phone in a pocket. The 5-IMU setup adds the other wrist and the other thigh. Device combinations are sampled during training, so one model handles both.</p></div></details>
+      <!-- FAQ entries removed from the page and kept for reference
+      <details><summary>Where does the training data come from?<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+        <div class="ans"><p>Stage 1 pretrains on a mixture: large-scale motion–text data (MotionMillion and LINGO) and human–object interaction data (HUMOTO, OMOMO, HiPhi). <b>Where a dataset has no IMU recordings, virtual sensors on the body synthesize them.</b> Each sample is supervised only on the labels it has, so scarce object data builds on the abundant motion–text data. Stage 2 finetunes per task. Real-world DIP-IMU and IMUPoser are split by subject.</p></div></details>
+      <details><summary>Does it reconstruct the whole room?<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+        <div class="ans"><p>No. IMU4D recovers <b>the objects the person interacts with</b>: their category, first-frame pose, per-frame trajectory and whether they are moving. Reconstructing everything else from sparse IMUs would mean hallucinating it. Object shape is not recovered.</p></div></details>
+      <details><summary>Can it tell where I am?<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+        <div class="ans"><p>Only in a room it has been fine-tuned on. IMU signals carry no absolute position. <b>After fine-tuning on one fixed scene (ParaHome)</b>, IMU4D predicts the person’s starting position and heading in it. See Relocalization above.</p></div></details>
+      -->
+    </div>
+  </div>
+</section>
+
+<!-- PAPER -->
+<section class="sec paper" id="cite">
+  <div class="wrap">
+    <h2 class="hl-head rv">Citation.</h2>
+    <div class="bib rv">
+      <div class="bib-head"><span>BibTeX</span><button class="copybtn" id="bibCopy" type="button">Copy</button></div>
+<pre id="bibText">@article{hsu2026imu4d,
+  title   = {{IMU4D}: 4D Human-Object Understanding from Wearable {IMUs}},
+  author  = {Hsu, Hao-Yu and Cheng, Tianhang and Wen, Jing and Schwing, Alexander G. and Wang, Shenlong},
+  journal = {arXiv preprint arXiv:2604.21926},
+  year    = {2026}
+}</pre>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTNOTES -->
+<section class="band notes" aria-label="Footnotes">
+  <div class="wrap">
+    <ol>
+      <li id="fn1">Motion metrics: MPJPE (joint position), PA-MPJPE (after Procrustes alignment), MPJVE (mesh vertices) and MTE (root trajectory) in mm; MPJRE (joint rotation) in degrees. Text metrics follow MotionGPT3: ROUGE-L, CIDEr, BLEU@1, BLEU@4 and BERTScore.</li>
+    </ol>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">Page design inspired by <a href="https://supermimic.github.io/" target="_blank" rel="noopener">SuperMimic</a>. Earlier template from <a href="https://github.com/nerfies/nerfies.github.io" target="_blank" rel="noopener">Nerfies</a>.</footer>
+
+
+<!-- comparison viewers (model-comparison.js reads these manifests and the template) -->
+<template id="mc-sample-template">
+  <article class="mc-card">
+    <div class="mc-stage">
+      <video class="mc-composite-video" muted playsinline preload="none"></video>
+      <button class="mc-nav mc-nav-prev" type="button" aria-label="Previous sample">&lsaquo;</button>
+      <button class="mc-nav mc-nav-next" type="button" aria-label="Next sample">&rsaquo;</button>
+    </div>
+    <div class="mc-text-results" aria-label="Text results"></div>
+    <div class="mc-controls">
+      <button class="mc-play" type="button">Play</button>
+      <input class="mc-timeline" type="range" min="0" max="1000" value="0" aria-label="Video timeline">
+      <span class="mc-clock">0:00 / 0:00</span>
+    </div>
+  </article>
+</template>
+<script src="./static/videos/model_comparison/manifest.js?v=20260925g"></script>
+<script src="./static/videos/realworld_comparison/manifest.js?v=20260926w"></script>
+<script src="./static/videos/scene_comparison/manifest.js?v=20260925h"></script>
+<script src="./static/videos/scene_swap/manifest.js?v=20260925o"></script>
+<script src="./static/videos/scene_sampling/manifest.js?v=20260925c"></script>
+<script src="./static/videos/ood_object/manifest.js?v=20260926b"></script>
+<script src="./static/js/model-comparison.js?v=20261118a"></script>
 </body>
 </html>

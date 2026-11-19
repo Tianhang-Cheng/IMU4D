@@ -31,7 +31,8 @@
   var staticFallback = root.querySelector('.mc-static-fallback');
   var methods = data.methods;
   var carousels = [];
-  // Initial auto-next state comes from the button's aria-pressed in the HTML.
+  // Optional controls: with no .mc-autonext button a clip replays when it ends, and with no
+  // .mc-speed select it plays at normal speed.
   var autoNextButton = root.querySelector('.mc-autonext');
   var autoNext = !!autoNextButton && autoNextButton.getAttribute('aria-pressed') === 'true';
 
@@ -66,16 +67,23 @@
     if ('hideText' in root.dataset) textRoot.hidden = true;
     // data-text-keys="ours" keeps only those text rows (comma-separated keys).
     var textKeys = root.dataset.textKeys ? root.dataset.textKeys.split(',') : null;
-    textRows(sample).filter(function (entry) {
-      return !textKeys || textKeys.indexOf(entry.key) !== -1;
-    }).forEach(function (entry) {
+    // data-hide-empty-text drops rows that have no caption instead of showing a placeholder.
+    var hideEmpty = 'hideEmptyText' in root.dataset;
+    // data-method-labels='{"ours":"IMU4D"}' renames text-row labels by method key.
+    var labelOverrides = {};
+    try { labelOverrides = JSON.parse(root.dataset.methodLabels || '{}'); } catch (e) { labelOverrides = {}; }
+    var shownRows = textRows(sample).filter(function (entry) {
+      return (!textKeys || textKeys.indexOf(entry.key) !== -1) && !(hideEmpty && !entry.text);
+    });
+    if (!shownRows.length) textRoot.hidden = true;
+    shownRows.forEach(function (entry) {
       var row = document.createElement('div');
       row.className = 'mc-text-result';
       row.style.setProperty('--mc-method-color', entry.color);
 
       var label = document.createElement('span');
       label.className = 'mc-text-label';
-      label.textContent = entry.label;
+      label.textContent = labelOverrides[entry.key] || entry.label;
 
       var result = document.createElement('span');
       result.className = 'mc-text-value';
@@ -121,7 +129,7 @@
     }
     function start() {
       ensureLoaded();
-      video.playbackRate = Number(speed.value);
+      if (speed) video.playbackRate = Number(speed.value);
       video.play().catch(function () {});
       playing = true;
       play.textContent = 'Pause';
@@ -167,7 +175,7 @@
       video.currentTime = time;
       clock.textContent = formatTime(time) + ' / ' + formatTime(duration);
     });
-    speed.addEventListener('change', function () {
+    if (speed) speed.addEventListener('change', function () {
       video.playbackRate = Number(speed.value);
     });
     video.addEventListener('timeupdate', function () {
@@ -327,7 +335,7 @@
   loading.hidden = true;
   if (staticFallback) staticFallback.hidden = true;
 
-  autoNextButton.addEventListener('click', function () {
+  if (autoNextButton) autoNextButton.addEventListener('click', function () {
     autoNext = !autoNext;
     autoNextButton.setAttribute('aria-pressed', String(autoNext));
     autoNextButton.textContent = 'Auto-next: ' + (autoNext ? 'On' : 'Off');
