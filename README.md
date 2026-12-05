@@ -19,9 +19,9 @@
   <sub><sup>*</sup>Equal contribution</sub>
 </p>
 
-<div align="center">
-  <video src="https://github.com/user-attachments/assets/55dd9642-c3cc-427e-9906-cc14cb39ef9b" width="720" controls muted loop autoplay playsinline></video>
-</div>
+<p align="center">
+  <a href="https://tianhang-cheng.github.io/IMU4D/"><img src="assets/teaser.gif" alt="Animation: a body mesh wearing three IMUs, at the ear, wrist and thigh, carries a box, gets out of bed, pushes a table, lifts a large table and swings a chair. Each clip shows the motion, the caption and the object boxes that IMU4D predicts from the IMU signals alone." width="480"></a>
+</p>
 <p align="center"><sub>From three wearable IMUs, IMU4D predicts the body motion, a text description, and the objects being handled.</sub></p>
 
 This repository contains the IMU4D inference and training code. It predicts
