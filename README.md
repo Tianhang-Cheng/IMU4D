@@ -1,4 +1,4 @@
-# IMU4D: 4D Human-Object Understanding from Wearable IMUs
+<h1 align="center">IMU4D: 4D Human-Object Understanding from Wearable IMUs</h1>
 
 <p align="center">
   <a href="https://tianhang-cheng.github.io/IMU4D/"><img src="https://img.shields.io/badge/Project-Website-167b6d?style=flat-square&logo=googlechrome&logoColor=white" alt="Project website"></a>
@@ -7,13 +7,30 @@
   <a href="https://huggingface.co/datasets/TianhangCheng7/IMU4DData"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Dataset-Processed%20Data-ff8c00?style=flat-square" alt="Processed data"></a>
 </p>
 
+<p align="center"><b>No camera: just the IMUs in your earbuds, watch, and phone are enough to recover<br>how you move, what you do, and what you touch in 4D.</b></p>
+
+<p align="center">
+  <a href="https://haoyuhsu.github.io/">Hao-Yu Hsu</a><sup>*</sup>,
+  <a href="https://tianhang-cheng.github.io/">Tianhang Cheng</a><sup>*</sup>,
+  <a href="https://wenj.github.io/">Jing Wen</a>,
+  <a href="https://www.alexander-schwing.de/">Alexander G. Schwing</a>,
+  <a href="https://shenlong.web.illinois.edu/">Shenlong Wang</a><br>
+  University of Illinois Urbana-Champaign<br>
+  <sub><sup>*</sup>Equal contribution</sub>
+</p>
+
+<div align="center">
+  <video src="https://github.com/user-attachments/assets/55dd9642-c3cc-427e-9906-cc14cb39ef9b" width="720" controls muted loop autoplay playsinline></video>
+</div>
+<p align="center"><sub>From three wearable IMUs, IMU4D predicts the body motion, a text description, and the objects being handled.</sub></p>
+
 This repository contains the IMU4D inference and training code. It predicts
 SMPL-X motion and text from wearable IMU sequences; the scene models also
 predict objects. The eight released generator weights are **internal training
 versions**. The training scripts below are the public training recipe and do
 not claim to reproduce those exact weight files.
 
-## Installation
+## 🛠️ Installation
 
 Create a Python 3.11 environment. The example below uses CUDA 12.8 PyTorch;
 choose the wheel that matches your CUDA setup.
@@ -34,7 +51,7 @@ The motion tokenizer is included at
 under its license and place it at `data/models/smplx/SMPLX_NEUTRAL.npz`, or
 set `IMU4D_SMPLX_PATH` to its full path.
 
-## Released models
+## 📦 Released models
 
 Each Hugging Face path contains a `pytorch_model.bin` file. Download only the
 model you need, or omit the model arguments to download all eight (about
@@ -61,7 +78,7 @@ These are inference weights. Optimizer state and intermediate training
 snapshots are not part of the model release. The NCSA download directory has
 the `ncsa_fix` suffix; its inference profile is `configs/showo_finetune_ncsa.yaml`.
 
-## Inference on one IMU sample
+## 🚀 Inference on one IMU sample
 
 The repository includes a packed example. No training dataset download is
 needed for this command:
@@ -101,7 +118,7 @@ python scripts/infer.py --model hiphi \
   --output exp/evaluation/hiphi_50
 ```
 
-## Data for training
+## 🗂️ Data for training
 
 Processed WebDataset shards are published in
 [IMU4DData](https://huggingface.co/datasets/TianhangCheng7/IMU4DData).
@@ -119,7 +136,7 @@ dataset repository. Prepare its processed `dipimu/v2` shards separately.
 Training also uses rewritten caption sidecars included in the public
 processed-data release.
 
-## Training
+## 🏋️ Training
 
 Stage 1 starts from the [public Show-o model](https://huggingface.co/showlab/show-o),
 trains an adapter warm-up, then trains the full IMU4D model to **500,000
@@ -159,3 +176,26 @@ Scene training defaults to no object geometry embedding, matching the released
 scene models. Set `OBJ_GEOM=1` to train a different geometry-conditioned model.
 Training checkpoints live under `exp/` and are separate from the flat
 inference weights under `checkpoints/`.
+
+## 🙏 Acknowledgements
+
+This codebase builds upon [Show-o](https://github.com/showlab/show-o), [TOTEM](https://github.com/SaberaTalukder/TOTEM), and [GlobalPose](https://github.com/Xinyu-Yi/GlobalPose). We thank the authors for their code release.
+
+## 📖 Citation
+
+If you find this work useful, please consider citing:
+
+```bibtex
+@article{hsu2026imu4d,
+  title   = {{IMU4D}: 4D Human-Object Understanding from Wearable {IMUs}},
+  author  = {Hsu, Hao-Yu and Cheng, Tianhang and Wen, Jing and Schwing, Alexander G. and Wang, Shenlong},
+  journal = {arXiv preprint arXiv:2604.21926},
+  year    = {2026}
+}
+```
+
+## 📄 License
+
+The code is licensed under the [MIT License](LICENSE). Files adapted from other
+projects keep their original license headers, and SMPL-X and the datasets
+remain under their own licenses.
