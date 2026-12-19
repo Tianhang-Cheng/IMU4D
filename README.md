@@ -1,4 +1,5 @@
 <h1 align="center">IMU4D: 4D Human-Object Understanding from Wearable IMUs</h1>
+<h3 align="center">ICLR 2027</h3>
 
 <p align="center">
   <a href="https://tianhang-cheng.github.io/IMU4D/"><img src="https://img.shields.io/badge/Project-Website-167b6d?style=flat-square&logo=googlechrome&logoColor=white" alt="Project website"></a>
