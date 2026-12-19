@@ -935,3 +935,6 @@ b{font-weight:600}
 .mc-card[data-panels="2"] .mc-composite-video{width:100%}
 .mc-card[data-panels="2"] .mc-text-results{grid-template-columns:1fr}
 #more > .wrap > .lede{margin-top:16px}
+
+/* venue badge under the hero affiliation */
+.hero .venue{margin:14px 0 0;font:600 clamp(20px, 2.2vw, 24px)/1.2 var(--display);letter-spacing:-.015em;color:var(--ink)}
